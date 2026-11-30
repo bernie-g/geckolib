@@ -39,6 +39,11 @@ public abstract class GeoModel<T extends GeoAnimatable> {
 	private BakedGeoModel currentModel = null;
 	private long lastRenderedInstance = -1;
 
+	// You shouldn't be using these
+	@Deprecated(forRemoval = true)
+	private double animTime;
+	@Deprecated(forRemoval = true)
+	private double lastGameTickTime;
 	/**
 	 * Returns the resource path for the {@link BakedGeoModel} (model json file) to render based on the provided animatable
 	 */
