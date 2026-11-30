@@ -202,9 +202,9 @@ public class BakedAnimationsAdapter implements JsonDeserializer<BakedAnimations>
 			MathValue rawXValue = MathParser.parseJson(keyFrameVector.get(0));
 			MathValue rawYValue = MathParser.parseJson(keyFrameVector.get(1));
 			MathValue rawZValue = MathParser.parseJson(keyFrameVector.get(2));
-			MathValue xValue = compressMathValue(isForRotation && rawXValue instanceof Constant ? new Constant(Math.toRadians(-rawXValue.get())) : rawXValue);
-			MathValue yValue = compressMathValue(isForRotation && rawYValue instanceof Constant ? new Constant(Math.toRadians(-rawYValue.get())) : rawYValue);
-			MathValue zValue = compressMathValue(isForRotation && rawZValue instanceof Constant ? new Constant(Math.toRadians(rawZValue.get())) : rawZValue);
+			MathValue xValue = compressMathValue(isForRotation && !rawXValue.isMutable() ? new Constant(Math.toRadians(-rawXValue.get())) : rawXValue);
+			MathValue yValue = compressMathValue(isForRotation && !rawYValue.isMutable() ? new Constant(Math.toRadians(-rawYValue.get())) : rawYValue);
+			MathValue zValue = compressMathValue(isForRotation && !rawZValue.isMutable() ? new Constant(Math.toRadians(rawZValue.get())) : rawZValue);
 
 			JsonObject entryObj = element instanceof JsonObject obj ? obj : null;
 			EasingType easingType = entryObj != null && entryObj.has("easing") ? EasingType.fromJson(entryObj.get("easing")) : EasingType.LINEAR;
