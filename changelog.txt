@@ -1,3 +1,4 @@
-v4.9.5
+v4.9.6
 
-- Adjust the buffer swap shielding to be both more aggressive and more concise. Hopefully this helps reduce crashes overall
+- Fix Molang expressions evaluating rotation incorrectly as expressions
+- Re-added dummy fields into GeoModel so old mixins stop crashing - they don't do anything though
