@@ -4,9 +4,11 @@ import com.google.gson.*;
 import com.mojang.datafixers.util.Either;
 import it.unimi.dsi.fastutil.ints.Int2ObjectFunction;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.Array;
@@ -148,11 +150,46 @@ public final class JsonUtil {
         return list;
     }
 
+    /// Parse a [JsonObject] that contains keyed elements of either a singleton entry or an array of the same element type
+    ///
+    /// @param obj The base `JsonObject` to convert
+    /// @param context The [Gson] deserialization context
+    /// @param objectType The object class that the map should contain
+    @Contract("null,_,_->null;!null,_,_->!null")
+    public static <T> @Nullable Map<String, List<T>> jsonObjToVarArgsMap(@Nullable JsonObject obj, JsonDeserializationContext context, Class<T> objectType) {
+        if (obj == null)
+            return null;
+
+        final Map<String, List<T>> map = new Object2ObjectOpenHashMap<>(obj.size());
+
+        for (Map.Entry<String, JsonElement> entry : obj.entrySet()) {
+            final JsonElement value = entry.getValue();
+            final List<T> entries;
+
+            if (value.isJsonArray()) {
+                final JsonArray array = value.getAsJsonArray();
+                entries = new ObjectArrayList<>(array.size());
+
+                for (JsonElement element : array) {
+                    entries.add(context.deserialize(element, objectType));
+                }
+            }
+            else {
+                entries = List.of(context.deserialize(value, objectType));
+            }
+
+            map.put(entry.getKey(), entries);
+        }
+
+        return map;
+    }
+
     /// Converts a [JsonObject] to a [Map] of String keys to their respective objects
     ///
     /// @param obj The base `JsonObject` to convert
     /// @param context The [Gson] deserialization context
     /// @param objectType The object class that the map should contain
+    @Contract("null,_,_->null;!null,_,_->!null")
     public static <T> @Nullable Map<String, T> jsonObjToMap(@Nullable JsonObject obj, JsonDeserializationContext context, Class<T> objectType) {
         if (obj == null)
             return null;
@@ -171,6 +208,7 @@ public final class JsonUtil {
     /// @param obj The base `JsonObject` to convert
     /// @param context The [Gson] deserialization context
     /// @param mappingFunction The mapping function to convert a given element to its intended primitive type
+    @Contract("null,_,_->null;!null,_,_->!null")
     public static <T> @Nullable Map<String, T> jsonObjToPrimitiveMap(@Nullable JsonObject obj, JsonDeserializationContext context, Function<JsonElement, T> mappingFunction) {
         if (obj == null)
             return null;

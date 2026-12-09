@@ -1,11 +1,5 @@
 package com.geckolib.loading.definition.animation;
 
-import com.google.gson.*;
-import com.mojang.datafixers.util.Either;
-import it.unimi.dsi.fastutil.ints.Int2ObjectFunction;
-import net.minecraft.util.GsonHelper;
-import org.jetbrains.annotations.ApiStatus;
-import org.jspecify.annotations.Nullable;
 import com.geckolib.animation.object.LoopType;
 import com.geckolib.cache.animation.Animation;
 import com.geckolib.cache.animation.BoneAnimation;
@@ -16,9 +10,16 @@ import com.geckolib.cache.animation.keyframeevent.SoundKeyframeData;
 import com.geckolib.loading.math.MathParser;
 import com.geckolib.object.CompoundException;
 import com.geckolib.util.JsonUtil;
+import com.google.gson.*;
+import com.mojang.datafixers.util.Either;
+import it.unimi.dsi.fastutil.ints.Int2ObjectFunction;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.util.GsonHelper;
+import org.jetbrains.annotations.ApiStatus;
+import org.jspecify.annotations.Nullable;
 
-import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 
@@ -41,7 +42,7 @@ import java.util.function.BiFunction;
 @ApiStatus.Internal
 public record ActorAnimation(@Nullable Float animLength, @Nullable Either<Boolean, String> loop, @Nullable String startDelay, @Nullable String loopDelay, @Nullable String animTimeUpdate,
                              @Nullable String blendWeight, @Nullable Boolean overridePrevAnimation, @Nullable Map<String, ActorBoneAnimation> boneAnimations,
-                             @Nullable Map<String, ActorAnimationParticleEffect> particleEffects, @Nullable Map<String, ActorAnimationSoundEffect> soundEffects, @Nullable Map<String, String> timeline) {
+                             @Nullable Map<String, List<ActorAnimationParticleEffect>> particleEffects, @Nullable Map<String, List<ActorAnimationSoundEffect>> soundEffects, @Nullable Map<String, List<String>> timeline) {
     /// Parse an ActorAnimation instance from raw .json input via [Gson]
     public static JsonDeserializer<ActorAnimation> gsonDeserializer() throws JsonParseException {
         return (json, _, context) -> {
@@ -56,10 +57,9 @@ public record ActorAnimation(@Nullable Float animLength, @Nullable Either<Boolea
             final String blendWeight = GsonHelper.getAsString(obj, "blend_weight", null);
             final Boolean overridePrevAnimation = JsonUtil.getOptionalBoolean(obj, "override_previous_animation");
             final Map<String, ActorBoneAnimation> boneAnimations = JsonUtil.jsonObjToMap(GsonHelper.getAsJsonObject(obj, "bones", null), context, ActorBoneAnimation.class);
-            // TODO these can be arrays of strings as well =/
-            final Map<String, ActorAnimationParticleEffect> particleEffects = JsonUtil.jsonObjToMap(GsonHelper.getAsJsonObject(obj, "particle_effects", null), context, ActorAnimationParticleEffect.class);
-            final Map<String, ActorAnimationSoundEffect> soundEffects = JsonUtil.jsonObjToMap(GsonHelper.getAsJsonObject(obj, "sound_effects", null), context, ActorAnimationSoundEffect.class);
-            final Map<String, String> timeline = JsonUtil.jsonObjToPrimitiveMap(GsonHelper.getAsJsonObject(obj, "timeline", null), context, JsonElement::getAsString);
+            final Map<String, List<ActorAnimationParticleEffect>> particleEffects = JsonUtil.jsonObjToVarArgsMap(GsonHelper.getAsJsonObject(obj, "particle_effects", null), context, ActorAnimationParticleEffect.class);
+            final Map<String, List<ActorAnimationSoundEffect>> soundEffects = JsonUtil.jsonObjToVarArgsMap(GsonHelper.getAsJsonObject(obj, "sound_effects", null), context, ActorAnimationSoundEffect.class);
+            final Map<String, List<String>> timeline = JsonUtil.jsonObjToVarArgsMap(GsonHelper.getAsJsonObject(obj, "timeline", null), context, String.class);
 
             return new ActorAnimation(animLength, loop, startDelay, loopDelay, animTimeUpdate, blendWeight, overridePrevAnimation, boneAnimations, particleEffects, soundEffects, timeline);
         };
@@ -103,20 +103,23 @@ public record ActorAnimation(@Nullable Float animLength, @Nullable Either<Boolea
     }
 
     /// Bake the map of keyframes and their timestamps into their final [KeyFrameData] instance
-    private <R, T extends KeyFrameData> T[] bakeKeyframeMap(@Nullable Map<String, R> map, Int2ObjectFunction<T[]> arrayFactory, BiFunction<R, Double, T> bakery) {
+    private <R, T extends KeyFrameData> T[] bakeKeyframeMap(@Nullable Map<String, List<R>> map, Int2ObjectFunction<T[]> arrayFactory, BiFunction<R, Double, T> bakery) {
         if (map == null)
             return arrayFactory.apply(0);
 
-        final T[] array = arrayFactory.apply(map.size());
-        int index = 0;
+        final List<T> markers = new ObjectArrayList<>(map.size());
 
-        for (Map.Entry<String, R> entry : map.entrySet()) {
-            array[index++] = bakery.apply(entry.getValue(), parseTimestamp(entry.getKey()));
+        for (Map.Entry<String, List<R>> entry : map.entrySet()) {
+            final double timestamp = parseTimestamp(entry.getKey());
+
+            for (R effect : entry.getValue()) {
+                markers.add(bakery.apply(effect, timestamp));
+            }
         }
-        
-        Arrays.sort(array, Comparator.comparingDouble(KeyFrameData::getTime));
 
-        return array;
+        markers.sort(Comparator.comparingDouble(KeyFrameData::getTime));
+
+        return markers.toArray(arrayFactory.apply(0));
     }
 
     /// Determine the [LoopType] to use for this `ActorAnimation`
