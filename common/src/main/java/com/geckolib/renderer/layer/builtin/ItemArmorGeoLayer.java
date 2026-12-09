@@ -461,7 +461,7 @@ public abstract class ItemArmorGeoLayer<T extends LivingEntity & GeoAnimatable, 
 		final EquipmentClientInfo.LayerType layerType = slot == EquipmentSlot.LEGS ? EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS : EquipmentClientInfo.LayerType.HUMANOID;
 		final HumanoidModel defaultModel = GeckoLibClient.HUMANOID_ARMOR_MODEL.get().get(slot);
 
-		return GeckoLibClientServices.ITEM_RENDERING.getArmorModelForItem(humanoidRenderState, stack, slot, layerType, defaultModel);
+		return GeckoLibClientServices.CLIENT_PLATFORM.getArmorModelForItem(humanoidRenderState, stack, slot, layerType, defaultModel);
 	}
 
 	/// Get the [EquipmentClientInfo.LayerType] for the given [Equippable]. This defines the asset type to use in rendering a vanilla `Equippable` model.

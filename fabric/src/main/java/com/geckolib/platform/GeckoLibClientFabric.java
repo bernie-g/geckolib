@@ -1,14 +1,20 @@
 package com.geckolib.platform;
 
-import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.GeckoLibConstants;
 import com.geckolib.service.GeckoLibClient;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.core.Registry;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
+
+import java.util.function.Supplier;
 
 /// Fabric service implementation for clientside functionalities
 public class GeckoLibClientFabric implements GeckoLibClient {
@@ -26,5 +32,12 @@ public class GeckoLibClientFabric implements GeckoLibClient {
     @Override
     public int getDyedItemColor(ItemStack itemStack, int defaultColor) {
         return DyedItemColor.getOrDefault(itemStack, defaultColor);
+    }
+
+    @Override
+    public <T extends SpecialModelRenderer.Unbaked<?>> Supplier<MapCodec<T>> registerItemRenderer(String id, MapCodec<T> mapCodec) {
+        final MapCodec<T> codec = Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, GeckoLibConstants.id(id).toString(), mapCodec);
+
+        return () -> codec;
     }
 }

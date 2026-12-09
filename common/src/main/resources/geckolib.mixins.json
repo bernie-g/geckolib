@@ -25,7 +25,6 @@
     "client.ModelFeatureRendererMixin",
     "client.ModelMixin",
     "client.PlayerModelMixin",
-    "client.SpecialModelRenderersMixin",
     "client.SpecialModelWrapperMixin",
     "client.TextureManagerMixin"
   ]

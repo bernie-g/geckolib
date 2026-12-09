@@ -397,7 +397,7 @@ public class GeoEntityRenderer<T extends Entity & GeoAnimatable, R extends Entit
 
         extractRenderState(entity, renderState, partialTick);
         finalizeRenderState(entity, renderState);
-        GeckoLibClientServices.ITEM_RENDERING.handleEntityRenderStateExtraction(this, entity, renderState);
+        GeckoLibClientServices.CLIENT_PLATFORM.handleEntityRenderStateExtraction(this, entity, renderState);
 
         return renderState;
     }

@@ -158,7 +158,7 @@ public class GeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRender
     /// Returns opaque white by default, multiplied by any inherent vanilla item dye color
     @Override
     public int getRenderColor(T animatable, @SuppressWarnings("NullableProblems") RenderData stackAndSlot, float partialTick) {
-        return GeckoLibClientServices.ITEM_RENDERING.getDyedItemColor(stackAndSlot.itemStack(), 0xFFFFFFFF);
+        return GeckoLibClientServices.CLIENT_PLATFORM.getDyedItemColor(stackAndSlot.itemStack(), 0xFFFFFFFF);
     }
 
     /// Gets the [RenderType] to render the current render pass with

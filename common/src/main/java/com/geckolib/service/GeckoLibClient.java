@@ -1,6 +1,9 @@
 package com.geckolib.service;
 
+import com.geckolib.GeckoLibClientServices;
+import com.geckolib.renderer.internal.GeckolibItemSpecialRenderer;
 import com.google.common.base.Suppliers;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
@@ -10,6 +13,7 @@ import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -21,6 +25,7 @@ import java.util.function.Supplier;
 public interface GeckoLibClient {
     Supplier<ArmorModelSet<HumanoidModel<?>>> HUMANOID_ARMOR_MODEL = Suppliers.memoize(() -> ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, Minecraft.getInstance().getEntityModels(), HumanoidModel::new));
     Supplier<ElytraModel> GENERIC_ELYTRA_MODEL = Suppliers.memoize(() -> new ElytraModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.ELYTRA)));
+    Supplier<MapCodec<GeckolibItemSpecialRenderer.Unbaked<?>>> ITEM_RENDERER = GeckoLibClientServices.CLIENT_PLATFORM.registerItemRenderer("geckolib", GeckolibItemSpecialRenderer.Unbaked.MAP_CODEC);
 
     /// Helper method for retrieving an (ideally) cached instance of the armor model for a given Item
     ///
@@ -36,4 +41,9 @@ public interface GeckoLibClient {
     ///
     /// This is mostly for third-party compatibility reasons
     default <E extends Entity, S extends EntityRenderState> void handleEntityRenderStateExtraction(EntityRenderer<E, S> renderer, E entity, S renderState) {}
+
+    /// Register a [SpecialModelRenderer.Unbaked]
+    ///
+    /// This is mostly just used for GeckoLib's internal item rendering
+    <T extends SpecialModelRenderer.Unbaked<?>> Supplier<MapCodec<T>> registerItemRenderer(String id, MapCodec<T> mapCodec);
 }
