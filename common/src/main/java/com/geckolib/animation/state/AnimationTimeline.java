@@ -55,7 +55,7 @@ public record AnimationTimeline(Stage[] stages) {
 
     /// Return the transition ticks value used to construct this timeline
     public int getTransitionLength() {
-        return this.stages[0].isTransition ? Mth.ceil(this.stages[0].endTime * 20) : 0;
+        return this.stages[0].isTransition ? Mth.floor(this.stages[0].endTime * 20) : 0;
     }
 
     /// Return the current time position in a transition stage, or -1 if not in a transition stage
