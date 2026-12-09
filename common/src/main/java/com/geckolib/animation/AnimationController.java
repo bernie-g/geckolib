@@ -449,7 +449,7 @@ public class AnimationController<T extends GeoAnimatable> {
         if (partialTick != 1 || Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false) == 1)
             this.lastAnimatableAge = currentAge;
 
-        if (this.triggeredAnimTime == NOT_TRIGGERED || this.handlesTriggeredAnimations || this.timelineTime < 0)
+        if (this.triggeredAnimTime == NOT_TRIGGERED || this.handlesTriggeredAnimations || (this.timelineTime < 0 && this.animationPoint != null))
             this.playState = this.stateHandler.handle(new AnimationTest<>(animatable, renderState, manager, this));
 
         if (this.playState != PlayState.STOP) {
