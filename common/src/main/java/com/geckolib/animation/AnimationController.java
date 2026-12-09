@@ -496,6 +496,15 @@ public class AnimationController<T extends GeoAnimatable> {
         this.timelineTime = startTimeOffset;
         this.animationPoint = this.timeline.createAnimationPoint(this.timelineTime, this.animationPoint, this.easingOverride);
 
+        if (this.transitionFromPoint == null) {
+            final AnimationTimeline.Stage stage = this.timeline.getStage(this.timelineTime);
+
+            if (stage.isTransition() && stage.startTime() > 0 && stage.endTime() < this.timeline.totalTime()) {
+                final double transitionTime = this.animationSpeed >= 0 ? this.timeline.getPreviousStage(stage).endTime() : this.timeline.getNextStage(stage).startTime();
+                this.transitionFromPoint = this.timeline.createAnimationPoint(transitionTime, null, this.easingOverride);
+            }
+        }
+
         if (startTimeOffset > firstAnimationOffset)
             this.timeline.triggerKeyframeMarkersBetween(animatable, renderState, firstAnimationOffset, startTimeOffset, this,
                                                         this.soundKeyframeHandler, this.particleKeyframeHandler, this.customKeyframeHandler);
