@@ -1,5 +1,6 @@
 package com.geckolib.loading.math;
 
+import com.geckolib.GeckoLibServices;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.state.ControllerState;
@@ -213,8 +214,21 @@ public final class MolangQueries {
 		for (Variable variable : variables) {
             ToDoubleFunction<Actor<? extends GeoAnimatable>> function = ACTOR_VARIABLES.get(variable);
 
-            if (function != null && !valueMap.containsKey(variable))
-                valueMap.put(variable, function.applyAsDouble(actor));
+            if (function != null && !valueMap.containsKey(variable)) {
+				double value;
+
+				try {
+					value = function.applyAsDouble(actor);
+				}
+				catch (Exception exception) {
+					if (GeckoLibServices.PLATFORM.isDevelopmentEnvironment())
+						throw exception;
+
+					value = 0;
+				}
+
+				valueMap.put(variable, value);
+            }
 		}
 	}
 
