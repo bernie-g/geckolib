@@ -1,9 +1,5 @@
 package com.geckolib.animation.state;
 
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.util.Mth;
-import org.jetbrains.annotations.ApiStatus;
-import org.jspecify.annotations.Nullable;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.AnimationProcessor;
@@ -17,6 +13,9 @@ import com.geckolib.cache.animation.keyframeevent.ParticleKeyframeData;
 import com.geckolib.cache.animation.keyframeevent.SoundKeyframeData;
 import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.base.GeoRenderState;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import org.jetbrains.annotations.ApiStatus;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -75,7 +74,7 @@ public record AnimationTimeline(Stage[] stages) {
 
     /// Return the transition ticks value used to construct this timeline
     public int getTransitionLength() {
-        return this.stages[0].isTransition ? Mth.floor(this.stages[0].endTime * 20) : 0;
+        return this.stages[0].isTransition ? (int)Math.round(this.stages[0].endTime * 20) : 0;
     }
 
     /// Return the current time position in a transition stage, or -1 if not in a transition stage
