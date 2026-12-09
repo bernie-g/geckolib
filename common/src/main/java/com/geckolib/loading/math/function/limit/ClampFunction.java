@@ -30,7 +30,14 @@ public final class ClampFunction extends MathFunction {
 
     @Override
     public double compute(@Nullable ControllerState controllerState) {
-        return Math.clamp(this.value.get(controllerState), this.min.get(controllerState), this.max.get(controllerState));
+        final double value = this.value.get(controllerState);
+        final double min = this.min.get(controllerState);
+        final double max = this.max.get(controllerState);
+
+        if (min > max)
+            return min;
+
+        return Math.clamp(value, min, max);
     }
 
     @Override
