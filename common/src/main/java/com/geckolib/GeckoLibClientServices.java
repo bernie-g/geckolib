@@ -13,6 +13,8 @@ public class GeckoLibClientServices {
     public static final GeckoLibEvents EVENTS = load(GeckoLibEvents.class);
     public static final GeckoLibClient CLIENT_PLATFORM = load(GeckoLibClient.class);
 
+    public static void init() {}
+
     private static <T> T load(Class<T> clazz) {
         return load(clazz, null);
     }

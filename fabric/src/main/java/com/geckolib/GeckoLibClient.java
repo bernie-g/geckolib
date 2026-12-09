@@ -14,6 +14,7 @@ public class GeckoLibClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(GeckoLibResources.RELOAD_LISTENER_ID, new GeckoLibResources());
+        GeckoLibClientServices.init();
     }
 
     @ApiStatus.Internal

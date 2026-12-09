@@ -27,6 +27,8 @@ public interface GeckoLibClient {
     Supplier<ElytraModel> GENERIC_ELYTRA_MODEL = Suppliers.memoize(() -> new ElytraModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.ELYTRA)));
     Supplier<MapCodec<GeckolibItemSpecialRenderer.Unbaked<?>>> ITEM_RENDERER = GeckoLibClientServices.CLIENT_PLATFORM.registerItemRenderer("geckolib", GeckolibItemSpecialRenderer.Unbaked.MAP_CODEC);
 
+    default void init() {}
+
     /// Helper method for retrieving an (ideally) cached instance of the armor model for a given Item
     ///
     /// If no custom model applies to this item, the `defaultModel` is returned
