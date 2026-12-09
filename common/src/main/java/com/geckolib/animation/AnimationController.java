@@ -426,7 +426,8 @@ public class AnimationController<T extends GeoAnimatable> {
         MolangQueries.buildActorVariables(actor, getUsedVariables(), queryValues);
 
         //noinspection DataFlowIssue
-        return new ControllerState(this.animationPoint, this.transitionFromPoint, this.timeline.getTransitionTime(this.timelineTime), this.timeline.getTransitionLength(), this.additiveAnimations, this.easingOverride, renderState, queryValues);
+        return new ControllerState(this.animationPoint, this.transitionFromPoint, this.timeline.getTransitionTime(this.timelineTime), this.timeline.getTransitionLength(),
+                                   this.timeline.getStage(this.timelineTime), this.additiveAnimations, this.easingOverride, renderState, queryValues);
     }
 
     /// Check the current state of the controller, including querying the [AnimationStateHandler]

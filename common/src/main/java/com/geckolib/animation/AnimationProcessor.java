@@ -219,19 +219,21 @@ public class AnimationProcessor {
      */
     // TODO move this to the top of the chain so we only need create one instance where needed
     private static ControllerState createTransitionControllerState(AnimationPoint prevAnimation, ControllerState controllerState, double transitionTime) {
-        return new ControllerState(prevAnimation, null, transitionTime, controllerState.transitionTicks(), controllerState.additive(), controllerState.easingOverride(),
-                                   controllerState.renderState(), controllerState.queryValues());
+        return new ControllerState(prevAnimation, null, transitionTime, controllerState.transitionTicks(), null,
+                                   controllerState.additive(), controllerState.easingOverride(), controllerState.renderState(), controllerState.queryValues());
     }
 
     /// Compute the effective animation point value from the provided [AnimationPoint]s, resetting back to the base bone state
     private static float findResetPointValue(BoneSnapshot boneSnapshot, ControllerState controllerState, AnimationPoint animation,
                                              int boneIndex, AnimationPoint.Transform transform, AnimationPoint.Axis axis, @Nullable EasingType easingOverride) {
         final ControllerState previousState = new ControllerState(controllerState.animationPoint(), null, -1, 0,
-                                                            controllerState.additive(), controllerState.easingOverride(), controllerState.renderState(), controllerState.queryValues());
-        final double delta = Math.min(1, controllerState.transitionTime() / ((double)controllerState.transitionTicks() / 20d));
-        final double from = wrapRotation(findAnimationPointValue(boneSnapshot, previousState, animation, null, boneIndex, transform, axis, easingOverride), transform);
-        final double to = transform.defaultValue;
+                                                            null, controllerState.additive(), controllerState.easingOverride(), controllerState.renderState(), controllerState.queryValues());
         final EasingType easingType = easingOverride == null ? EasingType.LINEAR : easingOverride;
+        final double delta = Math.min(1, controllerState.transitionTime() / ((double)controllerState.transitionTicks() / 20d));
+        final double animValue = wrapRotation(findAnimationPointValue(boneSnapshot, previousState, animation, null, boneIndex, transform, axis, easingOverride), transform);
+        final boolean transitioningIn = controllerState.stage() != null && controllerState.stage().startTime() == 0;
+        final double from = transitioningIn ? transform.defaultValue : animValue;
+        final double to = transitioningIn ? animValue : transform.defaultValue;
 
         if (easingType == EasingType.LINEAR)
             return (float)Mth.lerp(delta, from, to);
