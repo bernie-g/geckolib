@@ -37,7 +37,12 @@ public final class ClampFunction extends MathFunction {
         if (min > max)
             return min;
 
-        return Math.clamp(value, min, max);
+        try {
+            return Math.clamp(value, min, max);
+        }
+        catch (Exception ex) {
+            return 0;
+        }
     }
 
     @Override
