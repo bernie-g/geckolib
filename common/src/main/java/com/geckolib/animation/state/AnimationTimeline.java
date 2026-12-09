@@ -53,6 +53,26 @@ public record AnimationTimeline(Stage[] stages) {
         return this.stages[getStageIndex(timelineTime)];
     }
 
+    /// Get the animation stage before the current one, or the same stage if it is the first one
+    public Stage getPreviousStage(Stage stage) {
+        for (int i = 0; i < this.stages.length; i++) {
+            if (this.stages[i] == stage)
+                return this.stages[Math.max(0, i - 1)];
+        }
+
+        return stage;
+    }
+
+    /// Get the animation stage after the current one, or the same stage if it is the last one
+    public Stage getNextStage(Stage stage) {
+        for (int i = 0; i < this.stages.length; i++) {
+            if (this.stages[i] == stage)
+                return this.stages[Math.min(this.stages.length - 1, i + 1)];
+        }
+
+        return stage;
+    }
+
     /// Return the transition ticks value used to construct this timeline
     public int getTransitionLength() {
         return this.stages[0].isTransition ? Mth.floor(this.stages[0].endTime * 20) : 0;
