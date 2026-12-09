@@ -170,7 +170,7 @@ public abstract class ItemArmorGeoLayer<T extends LivingEntity & GeoAnimatable, 
 	/// Collect the base data this [GeoRenderLayer] uses to function
     protected <S extends HumanoidRenderState, A extends HumanoidModel<S>> void collectArmorData(
 			R baseRenderState, T animatable, float partialTick, EnumMap<EquipmentSlot, ItemStack> equipment) {
-        S headRenderState = getOrCreateHumanoidRenderState(baseRenderState, false);
+        S headRenderState = getOrCreateHumanoidRenderState(baseRenderState, true);
 
         equipment.put(EquipmentSlot.HEAD, headRenderState.headEquipment = animatable.getItemBySlot(EquipmentSlot.HEAD));
         equipment.put(EquipmentSlot.CHEST, headRenderState.chestEquipment = animatable.getItemBySlot(EquipmentSlot.CHEST));
