@@ -2,14 +2,14 @@ classTweaker v1 official
 
 # General Rendering
 accessible field net/minecraft/client/renderer/LevelRenderer levelRenderState Lnet/minecraft/client/renderer/state/level/LevelRenderState;
+accessible class net/minecraft/client/renderer/texture/TextureManager$Entry
+accessible field net/minecraft/client/renderer/texture/TextureManager$Entry current Lnet/minecraft/client/renderer/texture/TextureHandle;
 
 # GeoRenderState
 transitive-inject-interface net/minecraft/client/renderer/entity/state/EntityRenderState com/geckolib/renderer/base/GeoRenderState
 transitive-inject-interface net/minecraft/client/renderer/blockentity/state/BlockEntityRenderState com/geckolib/renderer/base/GeoRenderState
 
 # Custom RenderTypes
-accessible method net/minecraft/client/renderer/RenderPipelines register (Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;
-accessible field net/minecraft/client/renderer/RenderPipelines MATRICES_FOG_LIGHT_DIR_SNIPPET Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;
 accessible method net/minecraft/client/renderer/rendertype/RenderType create (Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;
 
 # Per-Bone PoseStack Manipulation

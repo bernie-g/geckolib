@@ -242,7 +242,7 @@ public class GeoReplacedEntityRenderer<T extends GeoAnimatable, E extends Entity
             return entity.getVisualRotationYInDegrees();
 
         float vehicleRotation = Mth.rotLerp(partialTick, vehicle.yBodyRotO, vehicle.yBodyRot);
-        float clampedVehicleRotation = Mth.clamp(Mth.wrapDegrees(-vehicleRotation), -85, 85);
+        float clampedVehicleRotation = Math.clamp(Mth.wrapDegrees(-vehicleRotation), -85, 85);
         vehicleRotation = yHeadRot - vehicleRotation;
 
         if (Math.abs(clampedVehicleRotation) > 50)

@@ -1,6 +1,7 @@
-## GeckoLib v5.5.7
+## GeckoLib v5.6
 
 ### Changes
+- Update to 26.4
 - Added `1.21.20` to the known geometry format versions
 - Fixed the `relative_to` section in animations json throwing an error on parsing
 - Fixed `AnimationController`'s easing override not being changeable mid-animation

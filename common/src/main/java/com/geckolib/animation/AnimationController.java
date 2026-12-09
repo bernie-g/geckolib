@@ -24,7 +24,6 @@ import it.unimi.dsi.fastutil.objects.Reference2DoubleMap;
 import it.unimi.dsi.fastutil.objects.Reference2DoubleOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceArraySet;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;
 
@@ -445,7 +444,7 @@ public class AnimationController<T extends GeoAnimatable> {
         final double currentAge = renderState.getAnimatableAge();
         final float partialTick = renderState.getPartialTick();
         final double timeDelta = this.playState == PlayState.PAUSE || partialTick == 1 ? 0 : (safetyCheckTickLinearity(currentAge, this.lastAnimatableAge) - this.lastAnimatableAge) / 20f * prevAnimationSpeed;
-        this.timelineTime = this.timeline == null ? NOT_ANIMATING : this.timelineTime < 0 ? this.timelineTime : Mth.clamp(this.timelineTime + timeDelta, 0, this.timeline.totalTime());
+        this.timelineTime = this.timeline == null ? NOT_ANIMATING : this.timelineTime < 0 ? this.timelineTime : Math.clamp(this.timelineTime + timeDelta, 0, this.timeline.totalTime());
         
         if (partialTick != 1 || Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false) == 1)
             this.lastAnimatableAge = currentAge;

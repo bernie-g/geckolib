@@ -1,304 +1,381 @@
 package com.geckolib.renderer.texture;
 
 import com.geckolib.GeckoLibConstants;
+import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.device.GpuDevice;
-import com.mojang.renderpearl.api.textures.AddressMode;
-import com.mojang.renderpearl.api.textures.FilterMode;
-import com.mojang.renderpearl.api.textures.GpuTexture;
-import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
-import it.unimi.dsi.fastutil.ints.IntSet;
+import com.mojang.renderpearl.api.textures.*;
+import it.unimi.dsi.fastutil.ints.*;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.client.renderer.texture.*;
-import net.minecraft.client.resources.metadata.animation.AnimationFrame;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.texture.SpriteContents;
+import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.TextureProvider;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.ARGB;
+import net.minecraft.server.packs.resources.ResourceMetadata;
+import org.apache.commons.lang3.mutable.MutableInt;
+import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.system.MemoryUtil;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Arrays;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Objects;
+import java.nio.ByteBuffer;
+import java.nio.file.Path;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.IntUnaryOperator;
 import java.util.stream.IntStream;
 
-/// Animated texture handler for GeckoLib animated textures.
-///
-/// Uses the vanilla [animated texture schema][AnimationMetadataSection], but extrapolates it for non-atlas textures
-///
-/// **<u>NOTE:</u>** Initially, GeckoLib wraps all texture retrievals in this, to check for animation meta. If it [exists][#isAnimated()], this instance is kept,
-/// otherwise, a new instance of [SimpleTexture] is returned to preserve expected runtime operation for things like Iris.
-public class GeckoLibAnimatedTexture extends SimpleTexture implements TickableTexture {
-    protected @Nullable AnimationInfo animatedTexture = null;
-    protected int frameWidth;
-    protected int frameHeight;
-    protected @Nullable NativeImage baseImage;
+/// GeckoLib's custom universal animated texture handler
+public final class GeckoLibAnimatedTexture {
+    private static final List<AnimatedTextureHandle> ANIMATED_TEXTURES = new ObjectArrayList<>();
 
-    public GeckoLibAnimatedTexture(Identifier location) {
-        super(location);
-    }
+    public static void tick() {
+        synchronized (ANIMATED_TEXTURES) {
+            final CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
 
-    /// If GeckoLib found and constructed a valid animated texture schema.
-    ///
-    /// Returning false from here makes this no different from a standard [SimpleTexture], and an instance of that should be used instead
-    public boolean isAnimated() {
-        return this.animatedTexture != null;
-    }
-
-    @Override
-    public TextureContents loadContents(ResourceManager resourceManager) throws IOException {
-        Resource resource = resourceManager.getResourceOrThrow(resourceId());
-
-        try (InputStream stream = resource.open()) {
-            if (this.baseImage != null)
-                this.baseImage.close();
-
-            this.baseImage = NativeImage.read(stream);
-        }
-
-        if (this.animatedTexture != null)
-            this.animatedTexture.close();
-
-        this.animatedTexture = resource.metadata().getSection(AnimationMetadataSection.TYPE).map(this::buildAnimatedTexture).orElse(null);
-
-        return new TextureContents(this.baseImage, resource.metadata().getSection(TextureMetadataSection.TYPE).orElse(null));
-    }
-
-    @Override
-    public void apply(TextureContents textureContents) {
-        if (this.baseImage != null) {
-            AddressMode address = textureContents.clamp() ? AddressMode.CLAMP_TO_EDGE : AddressMode.REPEAT;
-            FilterMode filter = textureContents.blur() ? FilterMode.LINEAR : FilterMode.NEAREST;
-            this.sampler = RenderSystem.getSamplerCache().getSampler(address, address, filter, filter, false);
-
-            doLoad(this.baseImage);
-        }
-    }
-
-    @Override
-    public void doLoad(NativeImage image) {
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        Identifier textureId = resourceId();
-
-        Objects.requireNonNull(textureId);
-
-        this.texture = gpuDevice.createTexture(textureId::toString, 5, GpuFormat.RGBA8_UNORM, this.frameWidth, this.frameHeight, 1, 1);
-        this.textureView = gpuDevice.createTextureView(this.texture);
-
-        uploadFrame(gpuDevice, image, 0, 0, this.texture);
-    }
-
-    /// Compile the AnimatedTexture information for this texture instance
-    ///
-    /// Mostly used for interpolation handling and tick-frame advancement
-    protected GeckoLibAnimatedTexture.@Nullable AnimationInfo buildAnimatedTexture(AnimationMetadataSection animMeta) {
-        if (this.baseImage == null)
-            return null;
-
-        final FrameSize frameSize = animMeta.calculateFrameSize(this.baseImage.getWidth(), this.baseImage.getHeight());
-        this.frameWidth = frameSize.width();
-        this.frameHeight = frameSize.height();
-        final int frameColumns = this.baseImage.getWidth() / this.frameWidth;
-        final int frameRows = this.baseImage.getHeight() / this.frameHeight;
-        final int frames = frameColumns * frameRows;
-        final int defaultFrameTime = animMeta.defaultFrameTime();
-        final int frameCount = animMeta.frames().map(List::size).orElse(frames);
-
-        if (frameCount <= 1)
-            return null;
-
-        final List<FrameInfo> frameList = new ObjectArrayList<>(frameCount);
-
-        if (animMeta.frames().isEmpty()) {
-            for (int i = 0; i < frames; i++) {
-                frameList.add(new FrameInfo(i, defaultFrameTime));
+            for (AnimatedTextureHandle handle : ANIMATED_TEXTURES) {
+                handle.tick(encoder);
             }
         }
-        else {
-            for (AnimationFrame frame : animMeta.frames().get()) {
-                frameList.add(new FrameInfo(frame.index(), frame.timeOr(defaultFrameTime)));
+    }
+
+    private record Resources(AnimationFrame[] animationFrames, GpuSampler sampler, MutableInt subframeCounter, MutableInt frameCounter) implements AnimatedTextureHandle {
+        Resources(AnimationFrame[] frames, GpuSampler sampler) {
+            this(frames, sampler, new MutableInt(), new MutableInt());
+        }
+    }
+
+    private record InterpolatedResources(Identifier id, FrameTexture scratchFrame, AnimationFrame[] animationFrames, GpuBuffer uboBuffer, GpuSampler sampler,
+                                         MutableInt subframeCounter, MutableInt frameCounter) implements AnimatedTextureHandle {
+        private static InterpolatedResources create(Identifier id, AnimationFrame[] frames, FrameSize frameSize, GpuSampler sampler) {
+            final GpuDevice gpuDevice = RenderSystem.getDevice();
+            final int flags = GpuTexture.USAGE_COPY_SRC | GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_RENDER_ATTACHMENT;
+            final GpuTexture scratchTexture = gpuDevice.createTexture(() -> id + " interpolation", flags, GpuFormat.RGBA8_UNORM, frameSize.width(), frameSize.height(), 1, 1);
+            final ByteBuffer uboBuffer = MemoryUtil.memAlloc(SpriteContents.UBO_SIZE);
+            final GpuBuffer ubo;
+
+            try {
+                Std140Builder.intoBuffer(uboBuffer.slice())
+                        .putMat4f(new Matrix4f().ortho2D(0, frameSize.width(), 0, frameSize.height()))
+                        .putMat4f(new Matrix4f().scale(frameSize.width(), frameSize.height(), 1))
+                        .putFloat(0)
+                        .putFloat(0)
+                        .putInt(0);
+                ubo = gpuDevice.createBuffer(() -> id + " interpolation info", GpuBuffer.USAGE_UNIFORM, uboBuffer);
+            }
+            finally {
+                MemoryUtil.memFree(uboBuffer);
             }
 
-            int frameIndex = 0;
-            IntSet validFrames = new IntOpenHashSet();
+            final InterpolatedResources resource = new InterpolatedResources(id, new FrameTexture(scratchTexture, gpuDevice.createTextureView(scratchTexture)), frames,
+                                                                             ubo, sampler, new MutableInt(), new MutableInt());
 
-            for (Iterator<FrameInfo> iterator = frameList.iterator(); iterator.hasNext(); frameIndex++) {
-                FrameInfo frameInfo = iterator.next();
+            resource.uploadInterpolatedFrame(RenderSystem.getDevice().createCommandEncoder(), true);
+
+            return resource;
+        }
+
+
+        @Override
+        public void tick(CommandEncoder encoder) {
+            AnimatedTextureHandle.super.tick(encoder);
+            uploadInterpolatedFrame(encoder, false);
+        }
+
+        @Override
+        public GpuTextureView textureView() {
+            return this.scratchFrame.view;
+        }
+
+        private void uploadInterpolatedFrame(CommandEncoder encoder, boolean initialUpload) {
+            final int frame = this.frameCounter.intValue();
+            final AnimationFrame currentFrame = this.animationFrames[frame];
+            final AnimationFrame nextFrame = this.animationFrames[(frame + 1) % this.animationFrames.length];
+
+            if (!initialUpload && currentFrame.frameTexture == nextFrame.frameTexture && this.subframeCounter.intValue() > 0)
+                return;
+
+            final int progress = (int)(this.subframeCounter.intValue() / (float)currentFrame.time() * 1000);
+            final GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, false);
+
+            try (RenderPass pass = encoder.createRenderPass(() -> "GeckoLib interpolation " + this.id, RenderPassLayouts.COLOR_ONLY, this.scratchFrame.view)) {
+                RenderSystem.bindDefaultUniforms(pass);
+                pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.ANIMATE_SPRITE_INTERPOLATE, pass.activeSubpass()));
+                pass.setUniform("CurrentSprite", currentFrame.frameTexture.view, sampler);
+                pass.setUniform("NextSprite", nextFrame.frameTexture.view, sampler);
+                pass.setUniform("SpriteAnimationInfo", this.uboBuffer.slice(0, SpriteContents.UBO_SIZE));
+                pass.draw(6, 1, progress << 3, 0);
+            }
+        }
+
+        @Override
+        public void close() {
+            AnimatedTextureHandle.super.close();
+            this.scratchFrame.close();
+            this.uboBuffer.close();
+        }
+
+        @Override
+        public void writeDebugImageFiles(Identifier path, Path directory) {
+            AnimatedTextureHandle.super.writeDebugImageFiles(path, directory);
+
+            final String dumpFileName = path.toDebugFileName();
+
+            if ((this.scratchFrame.texture.usage() & GpuTexture.USAGE_COPY_SRC) != 0)
+                TextureUtil.writeAsPNG(directory, dumpFileName + "_interpolation", this.scratchFrame.texture, 0, IntUnaryOperator.identity());
+        }
+    }
+
+    //<editor-fold defaultstate="collapsed" desc="<Deserialization>">
+    public record AnimationFrame(int time, FrameTexture frameTexture) {}
+    public record FrameTexture(GpuTexture texture, GpuTextureView view) implements AutoCloseable {
+        @Override
+        public void close() {
+            this.texture.close();
+            this.view.close();
+        }
+    }
+
+    public sealed interface AnimatedTextureHandle extends TextureHandle permits Resources, InterpolatedResources {
+        AnimationFrame[] animationFrames();
+        MutableInt subframeCounter();
+        MutableInt frameCounter();
+
+        default void tick(CommandEncoder encoder) {
+            final int subFrame = subframeCounter().incrementAndGet();
+            final int frame = frameCounter().intValue();
+            final int totalFrames = animationFrames().length;
+            final AnimationFrame frameMeta = animationFrames()[frame % totalFrames];
+
+            if (subFrame < frameMeta.time())
+                return;
+
+            frameCounter().setValue((frame + 1) % totalFrames);
+            subframeCounter().setValue(0);
+        }
+
+        @Override
+        default GpuTextureView textureView() {
+            return animationFrames()[frameCounter().intValue() % animationFrames().length].frameTexture.view;
+        }
+
+        default void close() {
+            for (AnimationFrame frame : animationFrames()) {
+                frame.frameTexture.close();
+            }
+        }
+
+        default void writeDebugImageFiles(Identifier path, Path directory) {
+            final String dumpFileName = path.toDebugFileName();
+            final AnimationFrame[] frames = animationFrames();
+            final Set<FrameTexture> dumpedTextures = new ReferenceOpenHashSet<>(frames.length);
+
+            for (int i = 0; i < frames.length; i++) {
+                final FrameTexture frameTexture = frames[i].frameTexture;
+
+                if (!dumpedTextures.add(frameTexture))
+                    continue;
+
+                if ((frameTexture.texture.usage() & GpuTexture.USAGE_COPY_SRC) != 0)
+                    TextureUtil.writeAsPNG(directory, dumpFileName + "_frame_sequence_" + i, frameTexture.texture, 0, IntUnaryOperator.identity());
+            }
+        }
+
+        static AnimatedTextureHandle fromSpriteSheet(Identifier id, NativeImage spriteSheet, @Nullable AnimationMetadataSection animationMeta, GpuSampler sampler) {
+            FrameSize frameSize = animationMeta == null ? null : animationMeta.calculateFrameSize(spriteSheet.getWidth(), spriteSheet.getHeight());
+            List<IntIntPair> animationKeyframes = animationMeta == null ? List.of() : collectAnimationFrames(id, animationMeta, frameSize, spriteSheet.getWidth(), spriteSheet.getHeight());
+
+            if (animationKeyframes.isEmpty()) {
+                animationKeyframes = List.of(IntIntPair.of(0, 1));
+                frameSize = new FrameSize(spriteSheet.getWidth(), spriteSheet.getHeight());
+            }
+
+            final AnimationFrame[] frames = buildAndUploadFrameTextures(id.toString(), animationKeyframes, spriteSheet, frameSize);
+
+            return animationMeta != null && animationMeta.interpolatedFrames() ?
+                   InterpolatedResources.create(id, frames, frameSize, sampler) :
+                   new Resources(frames, sampler);
+        }
+
+        static AnimationFrame[] buildAndUploadFrameTextures(String id, List<IntIntPair> keyframes, NativeImage spriteSheet, FrameSize frameSize) {
+            final GpuDevice gpuDevice = RenderSystem.getDevice();
+            final CommandEncoder encoder = gpuDevice.createCommandEncoder();
+            final GpuBufferSlice stagingBuffer = encoder.transientMemory().uploadStaging(spriteSheet.getPixelBytes(), 1, GpuBuffer.USAGE_COPY_SRC);
+            final int frameWidth = frameSize.width();
+            final int frameHeight = frameSize.height();
+            final int columns = spriteSheet.getWidth() / frameWidth;
+            final int rows = spriteSheet.getHeight() / frameHeight;
+            final int totalFrames = columns * rows;
+            final int flags = GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_COPY_SRC | GpuTexture.USAGE_TEXTURE_BINDING;
+            final List<AnimationFrame> frames = new ObjectArrayList<>(keyframes.size());
+            final Int2ObjectMap<FrameTexture> textureByIndex = new Int2ObjectOpenHashMap<>(totalFrames);
+
+            for (IntIntPair keyframe : keyframes) {
+                final int index = keyframe.firstInt();
+
+                if (index >= totalFrames) {
+                    continue;
+                }
+
+                final FrameTexture texture = textureByIndex.computeIfAbsent(index, _ -> {
+                    final GpuTexture gpuTexture = gpuDevice.createTexture(() -> id + " frame " + index, flags,
+                                                                       GpuFormat.RGBA8_UNORM, frameWidth, frameHeight, 1, 1);
+                    final int pixelX = (index % columns) * frameWidth;
+                    final int pixelY = ((index / columns) % rows) * frameHeight;
+
+                    encoder.copyBufferToTexture(stagingBuffer, pixelX, pixelY, spriteSheet.getWidth(), spriteSheet.getHeight(), gpuTexture, 0, 0, frameWidth, frameHeight, 0, 0);
+
+                    return new FrameTexture(gpuTexture, gpuDevice.createTextureView(gpuTexture));
+                });
+
+                frames.add(new AnimationFrame(keyframe.secondInt(), texture));
+            }
+
+            return frames.toArray(new AnimationFrame[0]);
+        }
+
+        static List<IntIntPair> collectAnimationFrames(Identifier id, AnimationMetadataSection animationMeta, FrameSize frameSize, int sheetWidth, int sheetHeight) {
+            final int columns = sheetWidth / frameSize.width();
+            final int rows = sheetHeight / frameSize.height();
+            final int frameCount = columns * rows;
+            final int defaultFrameTime = animationMeta.defaultFrameTime();
+
+            return animationMeta.frames().map(metaFrames -> {
+                final List<IntIntPair> frames = new ObjectArrayList<>(metaFrames.size());
+
+                for (var metaFrame : metaFrames) {
+                    frames.add(IntIntPair.of(metaFrame.index(), metaFrame.timeOr(defaultFrameTime)));
+                }
+
+                sanitizeAnimationFrames(frames, id, frameCount);
+
+                return frames;
+            }).orElseGet(() -> {
+                final List<IntIntPair> frames = new ObjectArrayList<>(frameCount);
+
+                for (int i = 0; i < frameCount; i++) {
+                    frames.add(IntIntPair.of(i, defaultFrameTime));
+                }
+
+                return frames;
+            });
+        }
+
+        static void sanitizeAnimationFrames(List<IntIntPair> frames, Identifier id, int totalFrames) {
+            final IntSet validFrames = new IntOpenHashSet();
+            int index = 0;
+
+            for (Iterator<IntIntPair> iterator = frames.iterator(); iterator.hasNext(); index++) {
+                final IntIntPair frame = iterator.next();
                 boolean validFrame = true;
 
-                if (frameInfo.time <= 0) {
-                    GeckoLibConstants.LOGGER.warn("Invalid frame duration on sprite {} frame {}: {}", resourceId(), frameIndex, frameInfo.time);
+                if (frame.secondInt() <= 0) {
+                    GeckoLibConstants.LOGGER.warn("Invalid frame duration on sprite {} frame {}: {}", id, index, frame.secondInt());
                     validFrame = false;
                 }
 
-                if (frameInfo.index < 0 || frameInfo.index >= frames) {
-                    GeckoLibConstants.LOGGER.warn("Invalid frame index on sprite {} frame {}: {}", resourceId(), frameIndex, frameInfo.index);
+                if (frame.firstInt() < 0 || frame.firstInt() >= totalFrames) {
+                    GeckoLibConstants.LOGGER.warn("Invalid frame index on sprite {} frame {}: {}", id, index, frame.firstInt());
                     validFrame = false;
                 }
 
                 if (validFrame) {
-                    validFrames.add(frameInfo.index);
+                    validFrames.add(frame.firstInt());
                 }
                 else {
                     iterator.remove();
                 }
             }
 
-            int[] unusedFrames = IntStream.range(0, frames).filter(frame -> !validFrames.contains(frame)).toArray();
-
-            if (unusedFrames.length > 0)
-                GeckoLibConstants.LOGGER.warn("Unused frames in sprite {}: {}", resourceId(), Arrays.toString(unusedFrames));
-        }
-
-        return new AnimationInfo(List.copyOf(frameList), frameColumns, animMeta.interpolatedFrames());
-    }
-
-    /// Upload the given [NativeImage] to the in-memory texture buffer, with an optional offset for non-interpolated frames
-    protected void uploadFrame(GpuDevice gpuDevice, NativeImage image, int x, int y, GpuTexture gpuTexture) {
-        gpuDevice.createCommandEncoder().writeToTexture(gpuTexture, image.getPixelBytes(), 0, 0, x, y, this.frameWidth, this.frameHeight);
-    }
-
-    /// Called by [TextureManager] every tick to allow the texture to update itself as necessary.
-    ///
-    /// This effectively caps "real" frames at 20fps, but interpolation allows us to fudge this a little.
-    @Override
-    public void tick() {
-        if (this.animatedTexture != null)
-            this.animatedTexture.tick();
-    }
-
-    @Override
-    public void close() {
-        if (this.baseImage != null) {
-            this.baseImage.close();
-            this.baseImage = null;
-        }
-
-        if (this.animatedTexture != null) {
-            this.animatedTexture.close();
-            this.animatedTexture = null;
-        }
-
-        super.close();
-    }
-
-    /// Container class for the animation information for this texture instance
-    ///
-    /// Functionally somewhat of a clone of [SpriteContents.AnimationState], but extrapolated to be extensible and manageable
-    protected class AnimationInfo implements AutoCloseable {
-        protected final List<FrameInfo> frames;
-        protected final int frameRowSize;
-        protected final boolean interpolateFrames;
-
-        protected final @Nullable InterpolationData interpolationData;
-        protected final NativeImage currentFrameBuffer;
-        int currentFrame;
-        int subFrame;
-
-        public AnimationInfo(List<FrameInfo> frames, int frameRowSize, boolean interpolateFrames) {
-            this.frames = frames;
-            this.frameRowSize = frameRowSize;
-            this.interpolateFrames = interpolateFrames;
-            this.interpolationData = this.interpolateFrames ? new InterpolationData(GeckoLibAnimatedTexture.this.frameWidth, GeckoLibAnimatedTexture.this.frameHeight) : null;
-            this.currentFrameBuffer = new NativeImage(GeckoLibAnimatedTexture.this.frameWidth, GeckoLibAnimatedTexture.this.frameHeight, false);
-        }
-
-        int getFrameColumn(int frameIndex) {
-            return frameIndex % this.frameRowSize;
-        }
-
-        int getFrameRow(int frameIndex) {
-            return frameIndex / this.frameRowSize;
-        }
-
-        public void tick() {
-            if (GeckoLibAnimatedTexture.this.baseImage == null)
+            if (validFrames.size() == totalFrames)
                 return;
 
-            this.subFrame++;
-            FrameInfo prevFrameInfo = this.frames.get(this.currentFrame);
+            final int[] unusedFrames = IntStream.range(0, totalFrames).filter(idx -> !validFrames.contains(idx)).toArray();
 
-            if (this.subFrame >= prevFrameInfo.time) {
-                this.currentFrame = (this.currentFrame + 1) % this.frames.size();
-                this.subFrame = 0;
-                int frameIndex = this.frames.get(this.currentFrame).index;
+            if (unusedFrames.length > 0)
+                GeckoLibConstants.LOGGER.warn("Unused frames in sprite {}: {}", id, Arrays.toString(unusedFrames));
+        }
+    }
 
-                if (prevFrameInfo.index != frameIndex) {
-                    GeckoLibAnimatedTexture instance = GeckoLibAnimatedTexture.this;
-                    int frameX = getFrameColumn(frameIndex) * instance.frameWidth;
-                    int frameY = getFrameRow(frameIndex) * instance.frameHeight;
+    public record AnimatedTextureContents(TextureContents vanillaContents, @Nullable AnimationMetadataSection animMeta) implements TextureProvider.IntermediaryResources {
+        @Override
+        public void close() {
+            this.vanillaContents.close();
+        }
+    }
 
-                    instance.baseImage.copyRect(this.currentFrameBuffer, frameX, frameY, 0, 0, instance.frameWidth, instance.frameHeight, false, false);
-
-                    uploadFrame(RenderSystem.getDevice(), this.currentFrameBuffer, 0, 0, getTexture());
-                }
-            }
-            else if (this.interpolationData != null) {
-                this.interpolationData.tickAndUpload(GeckoLibAnimatedTexture.this.baseImage, getTexture());
-            }
+    public record Provider(AtomicReference<@Nullable ResourceMetadata> initialMetadata) implements TextureProvider<AnimatedTextureContents, AnimatedTextureHandle> {
+        public Provider(ResourceMetadata initialMeta) {
+            this(new AtomicReference<>(initialMeta));
         }
 
         @Override
-        public void close() {
-            if (this.interpolationData != null)
-                this.interpolationData.close();
+        public AnimatedTextureContents prepareState(ResourceManager resourceManager, Identifier identifier) throws IOException {
+            final Resource resource = resourceManager.getResourceOrThrow(identifier);
+            ResourceMetadata resourceMeta = this.initialMetadata.getAndSet(null);
+            final NativeImage image;
+
+            if (resourceMeta == null)
+                resourceMeta = resource.metadata();
+
+            final TextureMetadataSection textureMeta = resourceMeta.getSection(TextureMetadataSection.TYPE).orElse(null);
+            final AnimationMetadataSection animMeta = resourceMeta.getSection(AnimationMetadataSection.TYPE).orElse(null);
+
+            try (InputStream stream = resource.open()) {
+                image = NativeImage.read(stream);
+            }
+
+            return new AnimatedTextureContents(new TextureContents(image, textureMeta), animMeta);
         }
 
-        /// Handler class for interpolated frame generation and injection
-        ///
-        /// This class is only instantiated if the [AnimationMetadataSection] enables [interpolation][AnimationMetadataSection#interpolatedFrames()]
-        protected class InterpolationData implements AutoCloseable {
-            protected final NativeImage buffer;
+        @Override
+        public AnimatedTextureContents missingState() {
+            return new AnimatedTextureContents(TextureContents.createMissing(), null);
+        }
 
-            public InterpolationData(int frameWidth, int frameHeight) {
-                this.buffer = new NativeImage(frameWidth, frameHeight, false);
+        @Override
+        public AnimatedTextureHandle createTexture(AnimatedTextureContents texture, Identifier identifier) {
+            final AddressMode address = texture.vanillaContents.clamp() ? AddressMode.CLAMP_TO_EDGE : AddressMode.REPEAT;
+            final FilterMode filter = texture.vanillaContents.blur() ? FilterMode.LINEAR : FilterMode.NEAREST;
+            final GpuSampler sampler = RenderSystem.getSamplerCache().getSampler(address, address, filter, filter, false);
+            final AnimatedTextureHandle handle = AnimatedTextureHandle.fromSpriteSheet(identifier, texture.vanillaContents.image(), texture.animMeta, sampler);
+
+            synchronized (ANIMATED_TEXTURES) {
+                ANIMATED_TEXTURES.add(handle);
             }
 
-            /// Check and upload a newly created, interpolated frame, as necessary
-            protected void tickAndUpload(NativeImage image, GpuTexture gpuTexture) {
-                AnimationInfo instance = AnimationInfo.this;
-                List<FrameInfo> frames = instance.frames;
-                FrameInfo currentFrameInfo = frames.get(instance.currentFrame);
-                int nextFrameIndex = frames.get((instance.currentFrame + 1) % frames.size()).index;
+            return handle;
+        }
 
-                if (currentFrameInfo.index != nextFrameIndex) {
-                    float partialFrame = instance.subFrame / (float)currentFrameInfo.time;
-                    int frameHeight = GeckoLibAnimatedTexture.this.frameHeight;
-                    int frameWidth = GeckoLibAnimatedTexture.this.frameWidth;
+        @Override
+        public void dumpContents(Identifier identifier, Path path, AnimatedTextureHandle texture) {
+            texture.writeDebugImageFiles(identifier, path);
+        }
 
-                    for (int pixelY = 0; pixelY < frameHeight; pixelY++) {
-                        for (int pixelX = 0; pixelX < frameWidth; pixelX++) {
-                            int framePixel = getPixel(image, instance, currentFrameInfo.index, pixelX, pixelY, frameWidth, frameHeight);
-                            int nextFramePixel = getPixel(image, instance, nextFrameIndex, pixelX, pixelY, frameWidth, frameHeight);
-
-                            this.buffer.setPixel(pixelX, pixelY, ARGB.linearLerp(partialFrame, framePixel, nextFramePixel));
-                        }
-                    }
-
-                    GeckoLibAnimatedTexture.this.uploadFrame(RenderSystem.getDevice(), this.buffer, 0, 0, gpuTexture);
-                }
-            }
-
-            /// Get the frame-relative pixel for the given input coordinates and frame index from the root texture
-            protected int getPixel(NativeImage image, AnimationInfo animationInfo, int frameIndex, int x, int y, int frameWidth, int frameHeight) {
-                return image.getPixel(x + animationInfo.getFrameColumn(frameIndex) * frameWidth, y + animationInfo.getFrameRow(frameIndex) * frameHeight);
-            }
-
-            @Override
-            public void close() {
-                this.buffer.close();
+        @Override
+        public void releaseTexture(AnimatedTextureHandle texture) {
+            synchronized (ANIMATED_TEXTURES) {
+                texture.close();
+                ANIMATED_TEXTURES.remove(texture);
             }
         }
     }
-
-    /// Container class for holding a single animation frame's data
-    protected record FrameInfo(int index, int time) {}
+    //</editor-fold>
 }

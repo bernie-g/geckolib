@@ -1,10 +1,9 @@
 package com.geckolib.loading.math.function.limit;
 
-import net.minecraft.util.Mth;
-import org.jspecify.annotations.Nullable;
 import com.geckolib.animation.state.ControllerState;
 import com.geckolib.loading.math.MathValue;
 import com.geckolib.loading.math.function.MathFunction;
+import org.jspecify.annotations.Nullable;
 
 /// [MathFunction] value supplier
 ///
@@ -31,7 +30,7 @@ public final class ClampFunction extends MathFunction {
 
     @Override
     public double compute(@Nullable ControllerState controllerState) {
-        return Mth.clamp(this.value.get(controllerState), this.min.get(controllerState), this.max.get(controllerState));
+        return Math.clamp(this.value.get(controllerState), this.min.get(controllerState), this.max.get(controllerState));
     }
 
     @Override

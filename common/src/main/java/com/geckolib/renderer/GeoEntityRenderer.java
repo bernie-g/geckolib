@@ -230,7 +230,7 @@ public class GeoEntityRenderer<T extends Entity & GeoAnimatable, R extends Entit
             return animatable instanceof LivingEntity livingEntity ? Mth.rotLerp(partialTick, livingEntity.yBodyRotO, livingEntity.yBodyRot) : animatable.getVisualRotationYInDegrees();
 
         float vehicleRotation = Mth.rotLerp(partialTick, vehicle.yBodyRotO, vehicle.yBodyRot);
-        float clampedVehicleRotation = Mth.clamp(Mth.wrapDegrees(-vehicleRotation), -85, 85);
+        float clampedVehicleRotation = Math.clamp(Mth.wrapDegrees(-vehicleRotation), -85, 85);
         vehicleRotation = yHeadRot - vehicleRotation;
 
         if (Math.abs(clampedVehicleRotation) > 50)

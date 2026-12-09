@@ -168,7 +168,7 @@ public final class RenderUtil {
 	/// @param texture The path of the texture resource to check
 	/// @return The dimensions (width x height) of the texture
 	public static IntIntPair getTextureDimensions(Identifier texture) {
-		GpuTexture gpuTexture = Minecraft.getInstance().getTextureManager().getTexture(texture).getTexture();
+		GpuTexture gpuTexture = Minecraft.getInstance().getTextureManager().getTexture(texture).textureView().texture();
 
 		return IntIntPair.of(gpuTexture.getWidth(0), gpuTexture.getHeight(0));
 	}

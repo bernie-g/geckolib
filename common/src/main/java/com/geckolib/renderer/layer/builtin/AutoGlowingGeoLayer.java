@@ -9,13 +9,15 @@ import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.GeoRenderLayer;
 import com.geckolib.util.RenderUtil;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.renderpearl.api.pipeline.*;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -39,7 +41,6 @@ import java.util.concurrent.ConcurrentHashMap;
 /// @see <a href="https://github.com/bernie-g/geckolib/wiki/Emissive-Textures-Glow-Layer">GeckoLib Wiki - Glow Layers</a>
 public class AutoGlowingGeoLayer<T extends GeoAnimatable, O, R extends GeoRenderState> extends TextureLayerGeoLayer<T, O, R> {
 	private final Map<Identifier, Identifier> emissiveResourceCache = new Object2ObjectOpenHashMap<>();
-	protected static final RenderPipeline RENDER_PIPELINE = RenderPipelines.register(EmissiveRenderType.createRenderPipeline());
 
 	public AutoGlowingGeoLayer(GeoRenderer<T, O, R> renderer) {
 		super(renderer);
@@ -115,6 +116,7 @@ public class AutoGlowingGeoLayer<T extends GeoAnimatable, O, R extends GeoRender
 
 	/// Wrapper class to contain the various methods involved in handling the variants of this GeckoLib's emissive RenderType
 	public static class EmissiveRenderType {
+		public static final EntityRenderPipelineVariant PIPELINE_VARIANT = buildPipelineVariant();
 		private static final Map<Entry, RenderType> CACHE = new ConcurrentHashMap<>();
 
 		/// Get or create a GeckoLib emissive RenderType instance for the given input variables
@@ -122,22 +124,21 @@ public class AutoGlowingGeoLayer<T extends GeoAnimatable, O, R extends GeoRender
 			return CACHE.computeIfAbsent(new Entry(texture, outline, respectLighting, zOffset), EmissiveRenderType::buildNewInstance);
 		}
 
-		/// Create GeckoLib's custom [RenderPipeline] for emissive rendering since `EYES` isn't quite right
-		private static RenderPipeline createRenderPipeline() {
-			return RenderPipeline.builder(RenderPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET)
-			                     .withLocation(GeckoLibConstants.id("pipeline/emissive"))
-			                     .withVertexShader("core/entity")
-			                     .withFragmentShader("core/entity")
-			                     .withShaderDefine("EMISSIVE")
-			                     .withShaderDefine("NO_OVERLAY")
-			                     .withShaderDefine("NO_CARDINAL_LIGHTING")
-			                     .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-			                     .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-			                     .withVertexBinding(0, DefaultVertexFormat.ENTITY)
-			                     .withPrimitiveTopology(PrimitiveTopology.QUADS)
-			                     .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-			                     .withCull(false)
-			                     .build();
+		/// Create GeckoLib's custom [EntityRenderPipelineVariant] for emissive rendering since `EYES` isn't quite right
+		private static EntityRenderPipelineVariant buildPipelineVariant() {
+			return new EntityRenderPipelineVariant("geckolib_emissive",
+												   new ColorTargetState(BlendFunction.TRANSLUCENT),
+												   new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false),
+												   EntityRenderPipelineVariant.Lighting.NONE,
+												   true,
+												   false,
+												   true,
+												   false,
+												   false,
+												   true,
+												   false,
+												   false,
+												   false);
 		}
 
 		/// Create GeckoLib's custom [RenderType] for emissive rendering since `EYES` isn't quite right
@@ -145,7 +146,8 @@ public class AutoGlowingGeoLayer<T extends GeoAnimatable, O, R extends GeoRender
 			if (!SystemUtils.IS_OS_WINDOWS)
 				return RenderTypes.eyes(entry.texture);
 			
-			final RenderSetup.RenderSetupBuilder builder = RenderSetup.builder(RENDER_PIPELINE)
+			final RenderSetup.RenderSetupBuilder builder =
+					RenderSetup.builder(stage -> RenderPipelines.entity(new RenderPipelines.EntityParameters(PIPELINE_VARIANT, stage)))
 					.withTexture("Sampler0", entry.texture)
 					.setLayeringTransform(entry.zOffset ? LayeringTransform.VIEW_OFFSET_Z_LAYERING : LayeringTransform.NO_LAYERING)
 					.setOutline(entry.outline ? RenderSetup.OutlineProperty.AFFECTS_OUTLINE : RenderSetup.OutlineProperty.NONE)

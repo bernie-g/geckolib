@@ -10,7 +10,6 @@ import com.geckolib.cache.animation.KeyframeStack;
 import com.geckolib.cache.model.GeoBone;
 import com.geckolib.util.MiscUtil;
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /// Container representing a point in time for a given animation
@@ -86,7 +85,7 @@ public record AnimationPoint(Animation animation, @Nullable EasingType easingOve
         final Keyframe[] keyframes = axis.keyframes(transformationType.keyframeStack(boneAnimation));
         final int keyframeIndex = this.keyFramePoints[boneAnimationIndex][transformationType.index][axis.index];
 
-        return keyframes.length == 0 || keyframeIndex == NO_KEYFRAME ? null : keyframes[Mth.clamp(keyframeIndex + keyframeOffset, 0, keyframes.length - 1)];
+        return keyframes.length == 0 || keyframeIndex == NO_KEYFRAME ? null : keyframes[Math.clamp(keyframeIndex + keyframeOffset, 0, keyframes.length - 1)];
     }
 
     /// Get the keyframe associated with this AnimationPoint for the given bone, transformation type, and axis, paired
@@ -110,9 +109,9 @@ public record AnimationPoint(Animation animation, @Nullable EasingType easingOve
             return Pair.of(keyframes[0], keyframes[0]);
 
         final int lastKeyframe = keyframes.length - 1;
-        index = Mth.clamp(index, 0, lastKeyframe);
+        index = Math.clamp(index, 0, lastKeyframe);
 
-        return Pair.of(keyframes[index], keyframes[Mth.clamp(index + 1, 0, lastKeyframe)]);
+        return Pair.of(keyframes[index], keyframes[Math.clamp(index + 1, 0, lastKeyframe)]);
     }
 
     /// Create a new AnimationPoint representing the same animation, but at a different time
@@ -120,7 +119,7 @@ public record AnimationPoint(Animation animation, @Nullable EasingType easingOve
         if (MiscUtil.areFloatsEqual(animTime, this.animTime))
             return new AnimationPoint(this.animation, easingOverride, this.loopType, this.animTime, this.keyFramePoints);
 
-        animTime = Mth.clamp(animTime, 0, animation.length());
+        animTime = Math.clamp(animTime, 0, animation.length());
         final AnimationPoint animationPoint = new AnimationPoint(this.animation, easingOverride, this.loopType, animTime, this.keyFramePoints);
         final boolean reverse = animTime < this.animTime;
 
@@ -145,7 +144,7 @@ public record AnimationPoint(Animation animation, @Nullable EasingType easingOve
 
     /// Create a new AnimationPoint instance for the given animation and time
     public static AnimationPoint createFor(Animation animation, @Nullable EasingType easingOverride, LoopType loopType, double animTime) {
-        animTime = Mth.clamp(animTime, 0, animation.length());
+        animTime = Math.clamp(animTime, 0, animation.length());
 
         return new AnimationPoint(animation, easingOverride, loopType, animTime, constructBoneArray(animation, animTime));
     }
@@ -205,7 +204,7 @@ public record AnimationPoint(Animation animation, @Nullable EasingType easingOve
         if (keyframes.length == 0)
             return NO_KEYFRAME;
 
-        for (int i = Mth.clamp(startingIndex, 0, keyframes.length - 1); i >= 0; i--) {
+        for (int i = Math.clamp(startingIndex, 0, keyframes.length - 1); i >= 0; i--) {
             if (keyframes[i].startTime() <= animTime)
                 return i;
         }
