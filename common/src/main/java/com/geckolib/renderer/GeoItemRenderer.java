@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;
-import com.geckolib.GeckoLibClientServices;
+import com.geckolib.GeckoLibClientConstants;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.animatable.GeoItem;
 import com.geckolib.constant.DataTickets;
@@ -217,13 +217,13 @@ public class GeoItemRenderer<T extends Item & GeoAnimatable> implements GeoRende
     /// Create and fire the relevant `CompileLayers` event hook for this renderer
     @Override
     public void fireCompileRenderLayersEvent() {
-        GeckoLibClientServices.EVENTS.fireCompileItemRenderLayers(this);
+        GeckoLibClientConstants.EVENTS.fireCompileItemRenderLayers(this);
     }
 
     /// Create and fire the relevant `CompileRenderState` event hook for this renderer
     @Override
     public void fireCompileRenderStateEvent(T animatable, @SuppressWarnings("NullableProblems") RenderData renderData, GeoRenderState renderState, float partialTick) {
-        GeckoLibClientServices.EVENTS.fireCompileItemRenderState(this, renderState, animatable, renderData);
+        GeckoLibClientConstants.EVENTS.fireCompileItemRenderState(this, renderState, animatable, renderData);
     }
 
     /// Create and fire the relevant `Pre-Render` event hook for this renderer
@@ -231,7 +231,7 @@ public class GeoItemRenderer<T extends Item & GeoAnimatable> implements GeoRende
     /// @return Whether the renderer should proceed based on the cancellation state of the event
     @Override
     public boolean firePreRenderEvent(RenderPassInfo<GeoRenderState> renderPassInfo, SubmitNodeCollector renderTasks) {
-        return GeckoLibClientServices.EVENTS.fireItemPreRender(renderPassInfo, renderTasks);
+        return GeckoLibClientConstants.EVENTS.fireItemPreRender(renderPassInfo, renderTasks);
     }
     //</editor-fold>
 }

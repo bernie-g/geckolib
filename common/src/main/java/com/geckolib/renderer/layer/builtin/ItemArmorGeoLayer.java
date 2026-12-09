@@ -1,6 +1,6 @@
 package com.geckolib.renderer.layer.builtin;
 
-import com.geckolib.GeckoLibClientServices;
+import com.geckolib.GeckoLibClientConstants;
 import com.geckolib.GeckoLibConstants;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.animatable.GeoItem;
@@ -16,7 +16,6 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.GeoRenderLayer;
-import com.geckolib.service.GeckoLibClient;
 import com.geckolib.util.RenderStateUtil;
 import com.geckolib.util.RenderUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -179,7 +178,7 @@ public abstract class ItemArmorGeoLayer<T extends LivingEntity & GeoAnimatable, 
         equipment.put(EquipmentSlot.FEET, headRenderState.feetEquipment = animatable.getItemBySlot(EquipmentSlot.FEET));
 
         GeoArmorRenderer.captureRenderStates(headRenderState, animatable, partialTick,
-                                             (_, slot) -> (A)GeckoLibClient.HUMANOID_ARMOR_MODEL.get().get(slot),
+                                             (_, slot) -> (A)GeckoLibClientConstants.HUMANOID_ARMOR_MODEL.get().get(slot),
                                              slot -> slot == EquipmentSlot.HEAD ? headRenderState : getOrCreateHumanoidRenderState(baseRenderState, true));
 
         baseRenderState.addGeckolibData(DataTickets.EQUIPMENT_BY_SLOT, equipment);
@@ -459,9 +458,9 @@ public abstract class ItemArmorGeoLayer<T extends LivingEntity & GeoAnimatable, 
 		final S humanoidRenderState = renderPassInfo.renderState() instanceof HumanoidRenderState humanoidRenderState1 ? (S)humanoidRenderState1 : (S)new HumanoidRenderState();
 		final EquipmentSlot slot = renderData.armorSegment.equipmentSlot;
 		final EquipmentClientInfo.LayerType layerType = slot == EquipmentSlot.LEGS ? EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS : EquipmentClientInfo.LayerType.HUMANOID;
-		final HumanoidModel defaultModel = GeckoLibClient.HUMANOID_ARMOR_MODEL.get().get(slot);
+		final HumanoidModel defaultModel = GeckoLibClientConstants.HUMANOID_ARMOR_MODEL.get().get(slot);
 
-		return GeckoLibClientServices.CLIENT_PLATFORM.getArmorModelForItem(humanoidRenderState, stack, slot, layerType, defaultModel);
+		return GeckoLibClientConstants.CLIENT_PLATFORM.getArmorModelForItem(humanoidRenderState, stack, slot, layerType, defaultModel);
 	}
 
 	/// Get the [EquipmentClientInfo.LayerType] for the given [Equippable]. This defines the asset type to use in rendering a vanilla `Equippable` model.
@@ -495,7 +494,7 @@ public abstract class ItemArmorGeoLayer<T extends LivingEntity & GeoAnimatable, 
 
 	/// Check for the presence of [Elytra][ElytraModel] wings and adjust the model as necessary
 	protected Model checkForElytraModel(RenderPassInfo<R> renderPassInfo, EquipmentClientInfo.LayerType layerType, GeoBone bone, PoseStack poseStack) {
-		final ElytraModel model = GeckoLibClient.GENERIC_ELYTRA_MODEL.get();
+		final ElytraModel model = GeckoLibClientConstants.GENERIC_ELYTRA_MODEL.get();
 		final HumanoidRenderState humanoidRenderState = new HumanoidRenderState();
 		final R renderState = renderPassInfo.renderState();
 		final Vec3 elytraRotation = renderState.getOrDefaultGeckolibData(DataTickets.ELYTRA_ROTATION, Vec3.ZERO);

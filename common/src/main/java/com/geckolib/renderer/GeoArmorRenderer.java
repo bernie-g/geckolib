@@ -1,6 +1,6 @@
 package com.geckolib.renderer;
 
-import com.geckolib.GeckoLibClientServices;
+import com.geckolib.GeckoLibClientConstants;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.animatable.GeoItem;
 import com.geckolib.animatable.client.GeoRenderProvider;
@@ -158,7 +158,7 @@ public class GeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRender
     /// Returns opaque white by default, multiplied by any inherent vanilla item dye color
     @Override
     public int getRenderColor(T animatable, @SuppressWarnings("NullableProblems") RenderData stackAndSlot, float partialTick) {
-        return GeckoLibClientServices.CLIENT_PLATFORM.getDyedItemColor(stackAndSlot.itemStack(), 0xFFFFFFFF);
+        return GeckoLibClientConstants.CLIENT_PLATFORM.getDyedItemColor(stackAndSlot.itemStack(), 0xFFFFFFFF);
     }
 
     /// Gets the [RenderType] to render the current render pass with
@@ -296,13 +296,13 @@ public class GeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRender
     /// Create and fire the relevant `CompileLayers` event hook for this renderer
     @Override
     public void fireCompileRenderLayersEvent() {
-        GeckoLibClientServices.EVENTS.fireCompileArmorRenderLayers(this);
+        GeckoLibClientConstants.EVENTS.fireCompileArmorRenderLayers(this);
     }
 
     /// Create and fire the relevant `CompileRenderState` event hook for this renderer
     @Override
     public void fireCompileRenderStateEvent(T animatable, @SuppressWarnings("NullableProblems") RenderData relatedObject, R renderState, float partialTick) {
-        GeckoLibClientServices.EVENTS.fireCompileArmorRenderState(this, renderState, animatable, relatedObject);
+        GeckoLibClientConstants.EVENTS.fireCompileArmorRenderState(this, renderState, animatable, relatedObject);
     }
 
     /// Create and fire the relevant `Pre-Render` event hook for this renderer
@@ -310,7 +310,7 @@ public class GeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRender
     /// @return Whether the renderer should proceed based on the cancellation state of the event
     @Override
     public boolean firePreRenderEvent(RenderPassInfo<R> renderPassInfo, SubmitNodeCollector renderTasks) {
-        return GeckoLibClientServices.EVENTS.fireArmorPreRender(renderPassInfo, renderTasks);
+        return GeckoLibClientConstants.EVENTS.fireArmorPreRender(renderPassInfo, renderTasks);
     }
 
     /// Enum representing the different parts of a humanoid armor GeckoLib handles for rendering.

@@ -1,6 +1,6 @@
 package com.geckolib.renderer;
 
-import com.geckolib.GeckoLibClientServices;
+import com.geckolib.GeckoLibClientConstants;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.constant.DataTickets;
 import com.geckolib.constant.dataticket.DataTicket;
@@ -208,13 +208,13 @@ public class GeoBlockRenderer<T extends BlockEntity & GeoAnimatable, R extends B
     /// Create and fire the relevant `CompileLayers` event hook for this renderer
     @Override
     public void fireCompileRenderLayersEvent() {
-        GeckoLibClientServices.EVENTS.fireCompileBlockRenderLayers(this);
+        GeckoLibClientConstants.EVENTS.fireCompileBlockRenderLayers(this);
     }
 
     /// Create and fire the relevant `CompileRenderState` event hook for this renderer
     @Override
     public void fireCompileRenderStateEvent(T animatable, @Nullable Void relatedObject, R renderState, float partialTick) {
-        GeckoLibClientServices.EVENTS.fireCompileBlockRenderState(this, renderState, animatable);
+        GeckoLibClientConstants.EVENTS.fireCompileBlockRenderState(this, renderState, animatable);
     }
 
     /// Create and fire the relevant `Pre-Render` event hook for this renderer
@@ -222,7 +222,7 @@ public class GeoBlockRenderer<T extends BlockEntity & GeoAnimatable, R extends B
     /// @return Whether the renderer should proceed based on the cancellation state of the event
     @Override
     public boolean firePreRenderEvent(RenderPassInfo<R> renderPassInfo, SubmitNodeCollector renderTasks) {
-        return GeckoLibClientServices.EVENTS.fireBlockPreRender(renderPassInfo, renderTasks);
+        return GeckoLibClientConstants.EVENTS.fireBlockPreRender(renderPassInfo, renderTasks);
     }
 
     /// @deprecated Unusable because of vanilla implementation. Use [#createRenderState()]

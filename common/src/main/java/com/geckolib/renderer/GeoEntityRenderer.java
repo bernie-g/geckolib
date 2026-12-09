@@ -1,6 +1,6 @@
 package com.geckolib.renderer;
 
-import com.geckolib.GeckoLibClientServices;
+import com.geckolib.GeckoLibClientConstants;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.constant.DataTickets;
 import com.geckolib.model.DefaultedEntityGeoModel;
@@ -397,7 +397,7 @@ public class GeoEntityRenderer<T extends Entity & GeoAnimatable, R extends Entit
 
         extractRenderState(entity, renderState, partialTick);
         finalizeRenderState(entity, renderState);
-        GeckoLibClientServices.CLIENT_PLATFORM.handleEntityRenderStateExtraction(this, entity, renderState);
+        GeckoLibClientConstants.CLIENT_PLATFORM.handleEntityRenderStateExtraction(this, entity, renderState);
 
         return renderState;
     }
@@ -490,13 +490,13 @@ public class GeoEntityRenderer<T extends Entity & GeoAnimatable, R extends Entit
     /// Create and fire the relevant `CompileLayers` event hook for this renderer
     @Override
     public void fireCompileRenderLayersEvent() {
-        GeckoLibClientServices.EVENTS.fireCompileEntityRenderLayers(this);
+        GeckoLibClientConstants.EVENTS.fireCompileEntityRenderLayers(this);
     }
 
     /// Create and fire the relevant `CompileRenderState` event hook for this renderer
     @Override
     public void fireCompileRenderStateEvent(T animatable, @Nullable Void relatedObject, R renderState, float partialTick) {
-        GeckoLibClientServices.EVENTS.fireCompileEntityRenderState(this, renderState, animatable);
+        GeckoLibClientConstants.EVENTS.fireCompileEntityRenderState(this, renderState, animatable);
     }
 
     /// Create and fire the relevant `Pre-Render` event hook for this renderer
@@ -504,7 +504,7 @@ public class GeoEntityRenderer<T extends Entity & GeoAnimatable, R extends Entit
     /// @return Whether the renderer should proceed based on the cancellation state of the event
     @Override
     public boolean firePreRenderEvent(RenderPassInfo<R> renderPassInfo, SubmitNodeCollector renderTasks) {
-        return GeckoLibClientServices.EVENTS.fireEntityPreRender(renderPassInfo, renderTasks);
+        return GeckoLibClientConstants.EVENTS.fireEntityPreRender(renderPassInfo, renderTasks);
     }
 
     /// @deprecated GeckoLib defers creation of this to allow for dynamic handling in [#extractRenderState(Entity, EntityRenderState, float)]

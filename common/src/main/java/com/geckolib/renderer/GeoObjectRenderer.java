@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.jspecify.annotations.Nullable;
-import com.geckolib.GeckoLibClientServices;
+import com.geckolib.GeckoLibClientConstants;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.constant.DataTickets;
 import com.geckolib.model.GeoModel;
@@ -123,13 +123,13 @@ public class GeoObjectRenderer<T extends GeoAnimatable, O, R extends GeoRenderSt
     /// Create and fire the relevant `CompileLayers` event hook for this renderer
     @Override
     public void fireCompileRenderLayersEvent() {
-        GeckoLibClientServices.EVENTS.fireCompileObjectRenderLayers(this);
+        GeckoLibClientConstants.EVENTS.fireCompileObjectRenderLayers(this);
     }
 
     /// Create and fire the relevant `CompileRenderState` event hook for this renderer
     @Override
     public void fireCompileRenderStateEvent(T animatable, @Nullable O relatedObject, R renderState, float partialTick) {
-        GeckoLibClientServices.EVENTS.fireCompileObjectRenderState(this, renderState, animatable, relatedObject);
+        GeckoLibClientConstants.EVENTS.fireCompileObjectRenderState(this, renderState, animatable, relatedObject);
     }
 
     /// Create and fire the relevant `Pre-Render` event hook for this renderer
@@ -137,7 +137,7 @@ public class GeoObjectRenderer<T extends GeoAnimatable, O, R extends GeoRenderSt
     /// @return Whether the renderer should proceed based on the cancellation state of the event
     @Override
     public boolean firePreRenderEvent(RenderPassInfo<R> renderPassInfo, SubmitNodeCollector renderTasks) {
-        return GeckoLibClientServices.EVENTS.fireObjectPreRender(renderPassInfo, renderTasks);
+        return GeckoLibClientConstants.EVENTS.fireObjectPreRender(renderPassInfo, renderTasks);
     }
     //</editor-fold>
 }
