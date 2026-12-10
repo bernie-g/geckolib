@@ -500,8 +500,8 @@ public class AnimationController<T extends GeoAnimatable> {
             final AnimationTimeline.Stage stage = this.timeline.getStage(this.timelineTime);
 
             if (stage.isTransition() && stage.startTime() > 0 && stage.endTime() < this.timeline.totalTime()) {
-                final double transitionTime = this.animationSpeed >= 0 ? this.timeline.getPreviousStage(stage).endTime() : this.timeline.getNextStage(stage).startTime();
-                this.transitionFromPoint = this.timeline.createAnimationPoint(transitionTime, null, this.easingOverride);
+                final AnimationTimeline.Stage prevStage = this.timeline.getPreviousStage(stage);
+                this.transitionFromPoint = AnimationPoint.createFor(prevStage.animation(), this.easingOverride, prevStage.loopType(), prevStage.animation().length());
             }
         }
 
