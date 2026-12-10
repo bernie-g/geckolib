@@ -55,7 +55,7 @@ modrinth {
     uploadFile.set(tasks.jar)
     projectId = "8BmcQJ2H"
     versionName = "Fabric ${geckolib.mcVersion}-$version"
-    versionType = "release"
+    versionType = "alpha"
     loaders.set(listOf("fabric"))
     environment.set("client_only_server_optional")
     versionNumber.set(project.version.toString())
@@ -71,7 +71,7 @@ tasks.register<TaskPublishCurseForge>("publishToCurseForge") {
 
     val mainFile = upload(388172, tasks.jar)
     mainFile.displayName = "Fabric $version"
-    mainFile.releaseType = "release"
+    mainFile.releaseType = "alpha"
     mainFile.addModLoader("Fabric")
     mainFile.addGameVersion(geckolib.mcVersion.version())
     mainFile.addJavaVersion("Java ${geckolib.javaVersion}")

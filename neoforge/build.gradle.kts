@@ -60,7 +60,7 @@ modrinth {
     uploadFile.set(tasks.named<Jar>("jar"))
     projectId = "8BmcQJ2H"
     versionName = "NeoForge ${geckolib.mcVersion}-$version"
-    versionType = "release"
+    versionType = "alpha"
     loaders.set(listOf("neoforge"))
     environment.set("client_only_server_optional")
     versionNumber.set(project.version.toString())
@@ -76,7 +76,7 @@ tasks.register<TaskPublishCurseForge>("publishToCurseForge") {
 
     val mainFile = upload(388172, tasks.jar)
     mainFile.displayName = "NeoForge $version"
-    mainFile.releaseType = "release"
+    mainFile.releaseType = "alpha"
     mainFile.addModLoader("NeoForge")
     mainFile.addGameVersion(geckolib.mcVersion.version())
     mainFile.addJavaVersion("Java ${geckolib.javaVersion}")

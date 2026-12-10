@@ -75,7 +75,7 @@ modrinth {
     uploadFile.set(tasks.named<Jar>("jar"))
     projectId = "8BmcQJ2H"
     versionName = "Forge ${geckolib.mcVersion}-${geckolib.modVersion}"
-    versionType = "release"
+    versionType = "alpha"
     loaders.set(listOf("forge"))
     environment.set("client_only_server_optional")
     versionNumber.set(geckolib.modVersion.version())
@@ -91,7 +91,7 @@ tasks.register<TaskPublishCurseForge>("publishToCurseForge") {
 
     val mainFile = upload(388172, tasks.jar)
     mainFile.displayName = "Forge ${geckolib.modVersion}"
-    mainFile.releaseType = "release"
+    mainFile.releaseType = "alpha"
     mainFile.addModLoader("Forge")
     mainFile.addGameVersion(geckolib.mcVersion.version())
     mainFile.addJavaVersion("Java ${geckolib.javaVersion}")
