@@ -1,15 +1,14 @@
 package com.geckolib.cache.model;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import org.jetbrains.annotations.ApiStatus;
-import org.jspecify.annotations.Nullable;
 import com.geckolib.animation.state.BoneSnapshot;
 import com.geckolib.cache.model.cuboid.GeoCube;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
-import com.geckolib.util.MiscUtil;
 import com.geckolib.util.RenderUtil;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.jetbrains.annotations.ApiStatus;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -175,9 +174,9 @@ public abstract class GeoBone {
         if (!this.name.equals(other.name))
             return false;
 
-        if (!MiscUtil.areFloatsEqual(this.pivotX, other.pivotX) ||
-            !MiscUtil.areFloatsEqual(this.pivotY, other.pivotY) ||
-            !MiscUtil.areFloatsEqual(this.pivotZ, other.pivotZ))
+        if (this.pivotX != other.pivotX ||
+            this.pivotY != other.pivotY ||
+            this.pivotZ != other.pivotZ)
             return false;
 
 		return Arrays.equals(this.children, other.children);
@@ -185,7 +184,7 @@ public abstract class GeoBone {
 
     @Override
 	public int hashCode() {
-		return Objects.hash(this.parent == null ? "" : this.parent, this.name, Arrays.hashCode(this.children), this.pivotX, this.pivotY, this.pivotZ);
+        return 31 * System.identityHashCode(this.parent) + this.name.hashCode() + Objects.hash(this.pivotX, this.pivotY, this.pivotZ) + Arrays.hashCode(this.children);
 	}
     //</editor-fold>
 }
