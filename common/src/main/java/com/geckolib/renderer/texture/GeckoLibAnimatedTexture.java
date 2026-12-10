@@ -72,7 +72,7 @@ public final class GeckoLibAnimatedTexture {
             final GpuBuffer ubo;
 
             try {
-                Std140Builder.intoBuffer(uboBuffer.slice())
+                Std140Builder.intoBuffer(MemoryUtil.memSlice(uboBuffer))
                         .putMat4f(new Matrix4f().ortho2D(0, frameSize.width(), 0, frameSize.height()))
                         .putMat4f(new Matrix4f().scale(frameSize.width(), frameSize.height(), 1))
                         .putFloat(0)
