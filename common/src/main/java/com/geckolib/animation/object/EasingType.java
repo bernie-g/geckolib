@@ -1,15 +1,15 @@
 package com.geckolib.animation.object;
 
-import it.unimi.dsi.fastutil.doubles.Double2DoubleFunction;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.util.Mth;
-import org.jspecify.annotations.Nullable;
 import com.geckolib.animation.state.ControllerState;
 import com.geckolib.animation.state.EasingState;
 import com.geckolib.cache.animation.Keyframe;
 import com.geckolib.loading.math.MathParser;
 import com.geckolib.loading.math.MathValue;
 import com.geckolib.util.GeckoLibUtil;
+import it.unimi.dsi.fastutil.doubles.Double2DoubleFunction;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 import java.util.Map;
@@ -116,15 +116,14 @@ public interface EasingType {
 		return function;
 	}
 
-	/// Performs an approximation of Catmull-Rom interpolation, used to get smooth interpolated motion between keyframes
+	/// A single Catmull-Rom spline segment from 0 to 1 with no neighbouring control points,
+	/// equivalent to [CatmullRomEasing#getPointOnSpline] with the end points duplicated as anchors
 	///
-	/// Given that by necessity, this only accepts a single argument, making this only technically a spline interpolation for n=1
+	/// `f(t) = 0.5t + 1.5t^2 - t^3`
 	///
 	/// <a href="https://pub.dev/documentation/latlong2/latest/spline/CatmullRom-class.html">CatmullRom#position</a>
-	static double catmullRom(double n) {
-		return 0.5d * (2d * (n + 1d) + 2d
-					   + (2d * n - 5d * (n + 1d) + 4d * (n + 2d) - (n + 3d))
-					   + (3d * (n + 1d) - n - 3d * (n + 2d) + (n + 3d)));
+	static double catmullRom(double progress) {
+		return CatmullRomEasing.getPointOnSpline(progress, 0, 0, 1, 1);
 	}
 
 	/// Returns an easing function running backwards in time
@@ -360,21 +359,28 @@ public interface EasingType {
 		/// Construct an interpolation function for this `EasingType`, optionally using an additional easing argument, provided from the animation JSON
 		@Override
 		public Double2DoubleFunction buildTransformer(@Nullable Double easingArg) {
-			return easeInOut(EasingType::catmullRom);
+			return EasingType::catmullRom;
 		}
 
 		/// Calculate the interpolated value for the provided [EasingState] and [ControllerState]
 		@Override
 		public double apply(EasingState easingState, ControllerState controllerState) {
-			if (easingState.delta() >= 1)
-				return easingState.toValue();
-
 			final MathValue[] easingArgs = easingState.easingArgs();
 
 			if (easingArgs.length < 2)
-				return Mth.lerp(buildTransformer(easingState.getFirstEasingArg(controllerState)).apply(easingState.delta()), easingState.fromValue(), easingState.toValue());
+				return EasingType.super.apply(easingState, controllerState);
 
-			return getPointOnSpline(easingState.delta(), easingArgs[0].get(controllerState), easingState.fromValue(), easingState.toValue(), easingArgs[1].get(controllerState));
+			if (easingState.delta() >= 1)
+				return easingState.toValue();
+
+			if (easingState.delta() <= 0)
+				return easingState.fromValue();
+
+			return getPointOnSpline(easingState.delta(),
+									easingArgs[0].get(controllerState),
+									easingState.fromValue(),
+									easingState.toValue(),
+									easingArgs[1].get(controllerState));
 		}
 	}
 	//</editor-fold>
