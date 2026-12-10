@@ -428,7 +428,7 @@ public abstract class ItemArmorGeoLayer<T extends LivingEntity & GeoAnimatable, 
 	protected void renderVanillaEquippable(RenderPassInfo<R> renderPassInfo, SubmitNodeCollector renderTasks, RenderData renderData, GeoBone bone, ItemStack stack,
 										   PoseStack poseStack, Model<?> equippedModel, ModelPart modelPart, ResourceKey<EquipmentAsset> assetId) {
 		final EquipmentClientInfo.LayerType layerType = getEquipmentLayerType(renderPassInfo, renderData, bone, stack, equippedModel, modelPart, assetId);
-		final HumanoidRenderState cleanRenderState = getOrCreateHumanoidRenderState(renderPassInfo.renderState(), false);
+		final HumanoidRenderState cleanRenderState = getOrCreateHumanoidRenderState(renderPassInfo.renderState(), true);
 
 		if (layerType == EquipmentClientInfo.LayerType.WINGS) {
 			if (equippedModel instanceof HumanoidModel humanoidModel && modelPart != humanoidModel.body)
