@@ -15,14 +15,14 @@
     fabric-api-range                = ">=0.169.2+26.4"
 
 # Forge
-    forge-fml                       = { strictly = "[66,)", prefer = "66" }
-    forge                           = { strictly = "[66.0.0,)", prefer = "66.0.2" }
-    forge-mc                        = "26.3-66.0.2"
+    forge-fml                       = { strictly = "[67,)", prefer = "67" }
+    forge                           = { strictly = "[67.0.0,)", prefer = "67.0.0" }
+    forge-mc                        = "26.4-67.0.0"
     forge-eventbusvalidator         = "7.0.7"
 
 # Neoforge
     neoforge-loader                 = { strictly = "[5,)", prefer = "5" }
-    neoforge                        = { strictly = "[26.4.0.0-beta,)", prefer = "26.4.0.0-beta" }
+    neoforge                        = { strictly = "[26.4.0.4-beta,)", prefer = "26.4.0.4-beta" }
 
 # Dependencies
     mixin                           = "0.8.7"

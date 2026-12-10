@@ -34,6 +34,9 @@ public class GeckoLibClientFabric implements GeckoLibClient {
         return DyedItemColor.getOrDefault(itemStack, defaultColor);
     }
 
+    /// Register a [SpecialModelRenderer.Unbaked]
+    ///
+    /// This is mostly just used for GeckoLib's internal item rendering
     @Override
     public <T extends SpecialModelRenderer.Unbaked<?>> Supplier<MapCodec<T>> registerItemRenderer(String id, MapCodec<T> mapCodec) {
         final MapCodec<T> codec = Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, GeckoLibConstants.id(id).toString(), mapCodec);

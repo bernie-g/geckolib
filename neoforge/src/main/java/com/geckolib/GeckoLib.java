@@ -1,10 +1,12 @@
 package com.geckolib;
 
+import com.geckolib.network.GeckoLibNetworkingNeoForge;
 import net.minecraft.core.registries.Registries;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import com.geckolib.network.GeckoLibNetworkingNeoForge;
 
 @Mod(GeckoLibConstants.MODID)
 public final class GeckoLib {
@@ -14,5 +16,8 @@ public final class GeckoLib {
         GeckoLibNetworkingNeoForge.init(modBus);
         DATA_COMPONENTS_REGISTER.register(modBus);
         GeckoLibConstants.init();
+
+        if (FMLEnvironment.getDist() == Dist.CLIENT)
+            GeckoLibClient.init(modBus);
     }
 }
