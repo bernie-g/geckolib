@@ -175,7 +175,7 @@ public final class JsonUtil {
                 }
             }
             else {
-                entries = List.of(context.deserialize(value, objectType));
+                entries = List.of(context.<T>deserialize(value, objectType));
             }
 
             map.put(entry.getKey(), entries);
