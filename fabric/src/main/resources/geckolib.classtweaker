@@ -3,7 +3,6 @@ classTweaker v1 official
 # General Rendering
 accessible field net/minecraft/client/renderer/LevelRenderer levelRenderState Lnet/minecraft/client/renderer/state/level/LevelRenderState;
 accessible class net/minecraft/client/renderer/texture/TextureManager$Entry
-accessible field net/minecraft/client/renderer/texture/TextureManager$Entry current Lnet/minecraft/client/renderer/texture/TextureHandle;
 
 # GeoRenderState
 transitive-inject-interface net/minecraft/client/renderer/entity/state/EntityRenderState com/geckolib/renderer/base/GeoRenderState
@@ -12,39 +11,23 @@ transitive-inject-interface net/minecraft/client/renderer/blockentity/state/Bloc
 # Custom RenderTypes
 accessible method net/minecraft/client/renderer/rendertype/RenderType create (Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;
 
-# Per-Bone PoseStack Manipulation
-accessible method com/mojang/blaze3d/vertex/PoseStack$Pose set (Lcom/mojang/blaze3d/vertex/PoseStack$Pose;)V
-
-# Direct RenderBuffer Access Because Iris Bad Patch
-accessible field net/minecraft/client/renderer/LevelRenderer renderBuffers Lnet/minecraft/client/renderer/RenderBuffers;
-
 # Entity Rendering
 accessible field net/minecraft/client/renderer/entity/EntityRenderDispatcher renderers Ljava/util/Map;
 extendable method net/minecraft/client/renderer/entity/EntityRenderer createRenderState (Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;
 accessible method net/minecraft/client/renderer/entity/LivingEntityRenderer solveBodyRot (Lnet/minecraft/world/entity/LivingEntity;FF)F
-accessible method net/minecraft/client/renderer/entity/HumanoidMobRenderer getEquipmentIfRenderable (Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)Lnet/minecraft/world/item/ItemStack;
 accessible method net/minecraft/client/renderer/entity/LivingEntityRenderer isUpsideDownName (Ljava/lang/String;)Z
-accessible field net/minecraft/client/renderer/entity/state/LivingEntityRenderState headItem Lnet/minecraft/client/renderer/item/ItemStackRenderState;
-accessible field net/minecraft/client/renderer/entity/state/AvatarRenderState heldOnHead Lnet/minecraft/client/renderer/item/ItemStackRenderState;
-mutable field net/minecraft/client/renderer/entity/state/LivingEntityRenderState headItem Lnet/minecraft/client/renderer/item/ItemStackRenderState;
-mutable field net/minecraft/client/renderer/entity/state/AvatarRenderState heldOnHead Lnet/minecraft/client/renderer/item/ItemStackRenderState;
-mutable field net/minecraft/client/renderer/entity/state/ArmedEntityRenderState rightHandItemState Lnet/minecraft/client/renderer/item/ItemStackRenderState;
-mutable field net/minecraft/client/renderer/entity/state/ArmedEntityRenderState leftHandItemState Lnet/minecraft/client/renderer/item/ItemStackRenderState;
 
 # Block Rendering
 accessible field net/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher renderers Ljava/util/Map;
 
 # GeoArmorRenderer
-extendable method net/minecraft/client/model/Model renderToBuffer (Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V
 accessible method net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer shouldRender (Lnet/minecraft/world/item/equipment/Equippable;Lnet/minecraft/world/entity/EquipmentSlot;)Z
 accessible method net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer getArmorModel (Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;Lnet/minecraft/world/entity/EquipmentSlot;)Lnet/minecraft/client/model/HumanoidModel;
-accessible method net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer usesInnerModel (Lnet/minecraft/world/entity/EquipmentSlot;)Z
 accessible field net/minecraft/client/renderer/entity/LivingEntityRenderer layers Ljava/util/List;
 
 # ItemArmorGeoLayer
 accessible field net/minecraft/client/model/geom/ModelPart cubes Ljava/util/List;
 accessible field net/minecraft/client/renderer/entity/layers/CustomHeadLayer ITEM_SCALE F
-accessible field net/minecraft/client/renderer/entity/layers/CustomHeadLayer SKULL_SCALE F
 
 # Synced GeoAnimatable ItemStack Stackability
 accessible field net/minecraft/core/component/PatchedDataComponentMap copyOnWrite Z
