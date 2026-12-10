@@ -1,4 +1,4 @@
-## GeckoLib v5.6
+## GeckoLib v5.6-alpha-1
 
 ### Changes
 - Update to 26.4
@@ -14,3 +14,12 @@
 - Fixed one more animation pass occurring when a controller is just stopped, even when there's no transition ticks
 - Fixed stopped animations not restarting when starting up again
 - Fixed some logical issues with additive animations and resets
+- Incorrectly used actor queries will no longer crash at runtime
+- Fixed a bug where triggered animations permanently lock up animation controllers
+- Fixed `math.clamp` crashing if used incorrectly
+- Fixed certain animations snapping back at the end if they had transition ticks that didn't quite match a tick length
+- Added support for multi-value keyframe markers in animation `json`s
+- Fixed `ItemArmorGeoLayer` seemingly breaking animations of animatables it was placed on, if wearing a helmet
+- Fixed the first animation frames an animatable plays skipping instead of transitioning if the controller has transition ticks
+- Fixed animations not interpolating cleanly if starting part-way into an animation
+- Fixed some issues with the CatmullRom spline implementation
