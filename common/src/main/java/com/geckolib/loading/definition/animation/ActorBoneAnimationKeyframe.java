@@ -48,7 +48,9 @@ public record ActorBoneAnimationKeyframe(@Nullable ActorBoneAnimationKeyframeVal
             if (json.isJsonObject()) {
                 final JsonObject obj = json.getAsJsonObject();
                 final ActorBoneAnimationKeyframeValues values = GsonHelper.getAsObject(obj, "vector", null, context, ActorBoneAnimationKeyframeValues.class);
-                final String interpolationType = obj.has("lerp_mode") ? obj.get("lerp_mode").getAsString() : obj.has("easing") ? obj.get("easing").getAsString() : null;
+                final String interpolationType = obj.has("lerp_mode")
+                        ? normalizeInterpolationType(obj.get("lerp_mode").getAsString())
+                        : obj.has("easing") ? normalizeInterpolationType(obj.get("easing").getAsString()) : null;
                 final DoubleOrString[] easingArgs = JsonUtil.jsonArrayToObjectArray(GsonHelper.getAsJsonArray(obj, "easingArgs", null), context, DoubleOrString.class);
                 final ActorBoneAnimationKeyframe preKeyframe = GsonHelper.getAsObject(obj, "pre", null, context, ActorBoneAnimationKeyframe.class);
                 final ActorBoneAnimationKeyframe postKeyframe = GsonHelper.getAsObject(obj, "post", null, context, ActorBoneAnimationKeyframe.class);
@@ -61,6 +63,12 @@ public record ActorBoneAnimationKeyframe(@Nullable ActorBoneAnimationKeyframeVal
 
             throw new JsonParseException("ActorBoneAnimationKeyframe has invalid format, expected either String, Array or JsonObject: " + json);
         };
+    }
+
+    /// Bedrock animations name their interpolation mode <code>lerp_mode</code> ("Linear"/"Smooth"), while GeckoLib
+    /// uses easing names. Without this, a "Smooth" keyframe fell through to [EasingType#LINEAR].
+    private static String normalizeInterpolationType(String interpolationType) {
+        return "smooth".equalsIgnoreCase(interpolationType) ? "catmullrom" : interpolationType;
     }
 
     /// Bake this `ActorBoneAnimationKeyframe` instance into the final [Keyframe] instance array that GeckoLib uses for animating,
