@@ -25,15 +25,15 @@ public final class GeckoLibReplacedRenderers {
     /// This should be called at the same time you would normally register entity renderers
     ///
     /// @return The currently registered render provider for this `EntityType`, or the existing replacement renderer if one has already been registered
-    public static <T> EntityRendererProvider<? super T> replaceEntityRenderer(Identifier entityId, @Nullable EntityRendererProvider<? super T> newRenderer) {
+    @SuppressWarnings("rawtypes")
+    public static EntityRendererProvider<?> replaceEntityRenderer(Identifier entityId, @Nullable EntityRendererProvider newRenderer) {
         EntityRendererProvider<?> existing = ENTITY_RENDERERS.put(entityId, newRenderer);
 
         if (existing == null)
             //noinspection NullableProblems
             existing = BuiltInClientRegistries.ENTITY_RENDERER.getValueOrThrow(ResourceKey.create(ClientRegistries.ENTITY_RENDERER, entityId));
 
-        //noinspection unchecked
-        return (EntityRendererProvider<? super T>)existing;
+        return existing;
     }
 
     /// @return The [EntityRendererProvider] for the given entity id, or the existing provider if no replacements have been registered
