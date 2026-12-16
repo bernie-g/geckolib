@@ -8,8 +8,7 @@ import org.jetbrains.annotations.ApiStatus;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.event.GeoRenderEvent;
 import com.geckolib.renderer.GeoEntityRenderer;
-import com.geckolib.renderer.GeoReplacedEntityRenderer;
-import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.replacing.GeoReplacedEntityRenderer;
 
 /// Pre-render event for entities being rendered by [GeoEntityRenderer]
 ///

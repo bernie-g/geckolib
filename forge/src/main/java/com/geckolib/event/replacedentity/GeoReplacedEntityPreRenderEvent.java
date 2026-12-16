@@ -12,8 +12,7 @@ import org.jetbrains.annotations.ApiStatus;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.event.GeoRenderEvent;
-import com.geckolib.renderer.GeoReplacedEntityRenderer;
-import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.replacing.GeoReplacedEntityRenderer;
 import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
 

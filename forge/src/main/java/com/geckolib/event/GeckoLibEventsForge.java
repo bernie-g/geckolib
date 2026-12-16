@@ -23,6 +23,7 @@ import com.geckolib.event.replacedentity.GeoReplacedEntityPreRenderEvent;
 import com.geckolib.renderer.*;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.renderer.replacing.GeoReplacedEntityRenderer;
 import com.geckolib.service.GeckoLibEvents;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -124,7 +125,7 @@ public class GeckoLibEventsForge implements GeckoLibEvents {
      */
     @Override
     public <T extends GeoAnimatable, E extends Entity, R extends EntityRenderState>
-    void fireCompileReplacedEntityRenderLayers(GeoReplacedEntityRenderer<T, E, R> renderer) {
+    void fireCompileReplacedEntityRenderLayers(com.geckolib.renderer.replacing.GeoReplacedEntityRenderer<T, E, R> renderer) {
         CompileReplacedEntityRenderLayersEvent.BUS.post(new CompileReplacedEntityRenderLayersEvent<>(renderer));
     }
 

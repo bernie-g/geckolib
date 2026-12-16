@@ -1,6 +1,7 @@
 package com.geckolib.event;
 
 import com.geckolib.renderer.*;
+import com.geckolib.renderer.replacing.GeoReplacedEntityRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -30,7 +31,6 @@ import com.geckolib.event.object.GeoObjectPreRenderEvent;
 import com.geckolib.event.replacedentity.CompileReplacedEntityRenderLayersEvent;
 import com.geckolib.event.replacedentity.CompileReplacedEntityRenderStateEvent;
 import com.geckolib.event.replacedentity.GeoReplacedEntityPreRenderEvent;
-import com.geckolib.renderer.*;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.service.GeckoLibEvents;
@@ -103,7 +103,7 @@ public class GeckoLibEventsNeoForge implements GeckoLibEvents {
     /// Fire the [GeoRenderEvent.ReplacedEntity.CompileRenderLayers] event
     @Override
     public <T extends GeoAnimatable, E extends Entity, R extends EntityRenderState>
-    void fireCompileReplacedEntityRenderLayers(GeoReplacedEntityRenderer<T, E, R> renderer) {
+    void fireCompileReplacedEntityRenderLayers(com.geckolib.renderer.replacing.GeoReplacedEntityRenderer<T, E, R> renderer) {
         NeoForge.EVENT_BUS.post(new CompileReplacedEntityRenderLayersEvent<>(renderer));
     }
 

@@ -1,9 +1,10 @@
-package com.geckolib.renderer;
+package com.geckolib.renderer.replacing;
 
 import com.geckolib.GeckoLibClientConstants;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.constant.DataTickets;
 import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.GeoRendererInternals;

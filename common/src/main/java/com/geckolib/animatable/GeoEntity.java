@@ -3,7 +3,7 @@ package com.geckolib.animatable;
 import com.geckolib.GeckoLibServices;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
-import com.geckolib.renderer.GeoReplacedEntityRenderer;
+import com.geckolib.renderer.replacing.GeoReplacedEntityRenderer;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;

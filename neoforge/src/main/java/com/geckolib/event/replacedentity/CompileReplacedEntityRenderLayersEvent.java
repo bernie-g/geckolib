@@ -5,8 +5,7 @@ import net.minecraft.world.entity.Entity;
 import net.neoforged.bus.api.Event;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.event.GeoRenderEvent;
-import com.geckolib.renderer.GeoReplacedEntityRenderer;
-import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.replacing.GeoReplacedEntityRenderer;
 
 /// One-time event for a [GeoReplacedEntityRenderer] called on first initialisation
 ///
