@@ -17,6 +17,7 @@
   "client": [
     "client.BlockEntityRenderStateMixin",
     "client.EntityRendererMixin",
+    "client.EntityRenderersMixin",
     "client.EntityRenderPipelineVariantMixin",
     "client.EntityRenderStateMixin",
     "client.HumanoidArmorLayerMixin",
