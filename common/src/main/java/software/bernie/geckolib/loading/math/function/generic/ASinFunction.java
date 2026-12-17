@@ -1,6 +1,5 @@
 package software.bernie.geckolib.loading.math.function.generic;
 
-import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.state.ControllerState;
 import software.bernie.geckolib.loading.math.MathValue;
 import software.bernie.geckolib.loading.math.function.MathFunction;
@@ -29,7 +28,18 @@ public final class ASinFunction extends MathFunction {
 
     @Override
     public double compute(ControllerState controllerState) {
-        return Math.asin(this.value.get(controllerState) * Mth.DEG_TO_RAD);
+        final double value = this.value.get(controllerState);
+
+        if (value >= 1)
+            return 90;
+
+        if (value == 0)
+            return 0;
+
+        if (value <= -1)
+            return -90;
+
+        return Math.toDegrees(Math.asin(value));
     }
 
     @Override
