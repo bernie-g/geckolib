@@ -1,6 +1,6 @@
 [versions]
 # GeckoLib
-    geckolib                        = "5.6-alpha-1"
+    geckolib                        = "5.6"
 
 # Common
     minecraft                       = { strictly = "[26.4,)", prefer = "26.4" }
@@ -11,18 +11,18 @@
 # Fabric
     fabric                          = "0.20.1"
     fabric-range                    = ">=0.20"
-    fabric-api                      = "0.169.2+26.4"
+    fabric-api                      = "0.169.4+26.4"
     fabric-api-range                = ">=0.169.2+26.4"
 
 # Forge
     forge-fml                       = { strictly = "[67,)", prefer = "67" }
-    forge                           = { strictly = "[67.0.0,)", prefer = "67.0.0" }
-    forge-mc                        = "26.4-67.0.0"
+    forge                           = { strictly = "[67.0.0,)", prefer = "67.0.6" }
+    forge-mc                        = "26.4-67.0.6"
     forge-eventbusvalidator         = "7.0.7"
 
 # Neoforge
     neoforge-loader                 = { strictly = "[5,)", prefer = "5" }
-    neoforge                        = { strictly = "[26.4.0.4-beta,)", prefer = "26.4.0.4-beta" }
+    neoforge                        = { strictly = "[26.4.0.34-beta,)", prefer = "26.4.0.34-beta" }
 
 # Dependencies
     mixin                           = "0.8.7"
