@@ -39,7 +39,7 @@ public record ActorBoneAnimation(@Nullable String relativeTo,
         return (json, _, context) -> {
             final JsonObject obj = json.getAsJsonObject();
             final JsonObject relativeTo = GsonHelper.getAsJsonObject(obj, "relative_to", null);
-            final String relativeToString = relativeTo == null ? null : GsonHelper.getAsString(relativeTo, "relative_to", null);
+            final String relativeToString = relativeTo == null ? null : GsonHelper.getAsString(relativeTo, "rotation", null);
             final ActorBoneAnimationEntry positionKeyframes = GsonHelper.getAsObject(obj, "position", null, context, ActorBoneAnimationEntry.class);
             final ActorBoneAnimationEntry rotationKeyframes = GsonHelper.getAsObject(obj, "rotation", null, context, ActorBoneAnimationEntry.class);
             final ActorBoneAnimationEntry scaleKeyframes = GsonHelper.getAsObject(obj, "scale", null, context, ActorBoneAnimationEntry.class);
