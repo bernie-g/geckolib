@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 ///
 /// **Contract:**
 ///
-/// Returns the arc-sine of the input value angle (in radians)
+/// Returns the arc-sine of the input value angle (in degrees)
 public final class ASinFunction extends MathFunction {
     private final MathValue value;
 
@@ -29,15 +29,15 @@ public final class ASinFunction extends MathFunction {
         final double value = this.value.get(controllerState);
 
         if (value >= 1)
-            return Math.PI / 2d;
+            return 90;
 
         if (value == 0)
             return 0;
 
         if (value <= -1)
-            return -Math.PI / 2d;
+            return -90;
 
-        return Math.asin(value);
+        return Math.toDegrees(Math.asin(value));
     }
 
     @Override

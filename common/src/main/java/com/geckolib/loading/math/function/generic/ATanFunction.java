@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 ///
 /// **Contract:**
 ///
-/// Returns the arc-tangent of the input value angle, with the input angle converted to radians
+/// Returns the arc-tangent of the input value angle (in degrees)
 public final class ATanFunction extends MathFunction {
     private final MathValue value;
 
@@ -31,7 +31,7 @@ public final class ATanFunction extends MathFunction {
         if (value == 0)
             return 0;
 
-        return Math.atan(value);
+        return Math.toDegrees(Math.atan(value));
     }
 
     @Override

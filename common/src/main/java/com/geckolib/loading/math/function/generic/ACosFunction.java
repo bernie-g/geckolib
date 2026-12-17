@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 ///
 /// **Contract:**
 ///
-/// Returns the arc-cosine of the input value angle (in radians)
+/// Returns the arc-cosine of the input value angle (in degrees)
 public final class ACosFunction extends MathFunction {
     private final MathValue value;
 
@@ -32,9 +32,9 @@ public final class ACosFunction extends MathFunction {
             return 0;
 
         if (value <= -1)
-            return Math.PI;
+            return 180;
 
-        return Math.acos(value);
+        return Math.toDegrees(Math.acos(value));
     }
 
     @Override
