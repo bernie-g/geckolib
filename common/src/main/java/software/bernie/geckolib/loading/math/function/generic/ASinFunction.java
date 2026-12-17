@@ -10,7 +10,7 @@ import software.bernie.geckolib.loading.math.function.MathFunction;
  * <p>
  * <b>Contract:</b>
  * <br>
- * Returns the arc-sine of the input value angle, with the input angle converted to radians
+ * Returns the arc-sine of the input value angle (in degrees)
  */
 public final class ASinFunction extends MathFunction {
     private final MathValue value;
